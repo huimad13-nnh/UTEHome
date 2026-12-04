@@ -79,7 +79,6 @@ Luồng gọi một chiều: **Controller → Service → Repository → Entity*
 
 - Không push thẳng lên `main`. Mỗi việc một nhánh `feature/<ten-viec>`, sửa lỗi `fix/<ten-loi>`.
 - Commit message tiếng Việt, bắt đầu bằng động từ: `Thêm lập hóa đơn`, `Sửa lỗi tính tổng tiền`.
-- Commit không chứa dấu vết công cụ AI (`Co-Authored-By`, `Generated with ...`).
 - Trước khi tạo nhánh: `git pull origin main`. Trước khi commit: `git status` kiểm tra không có file bí mật.
 - Merge qua Pull Request, người kia review.
 - Sửa file dùng chung (entity, layout, `SecurityConfig`, `pom.xml`) thì báo trước.
