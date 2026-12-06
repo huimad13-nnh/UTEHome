@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Lập hóa đơn</title></head>
+<body>
+<div layout:fragment="content">
+    <h3>Lập hóa đơn</h3>
+    <form th:action="@{/chu-tro/hoa-don}" th:object="${hoaDon}" method="post" class="row g-3" style="max-width:700px">
+        <div class="col-12">
+            <label class="form-label">Hợp đồng</label>
+            <select name="hopDongId" class="form-select" required>
+                <option th:each="hd : ${dsHopDong}" th:value="${hd.id}" th:selected="${hd.id == hopDongId}"
+                        th:text="${'#' + hd.id + ' - Phòng ' + hd.phong.soPhong + ' - ' + hd.khachThue.hoTen + ' - ' + hd.trangThai}"></option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Tháng</label>
+            <input type="number" min="1" max="12" th:field="*{thang}" class="form-control" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{thang}"></div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Năm</label>
+            <input type="number" min="2000" th:field="*{nam}" class="form-control" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{nam}"></div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Số điện (kWh)</label>
+            <input type="number" min="0" th:field="*{soDien}" class="form-control" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{soDien}"></div>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Số nước (m³)</label>
+            <input type="number" min="0" th:field="*{soNuoc}" class="form-control" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{soNuoc}"></div>
+        </div>
+        <div class="col-12"><button class="btn btn-primary">Lập hóa đơn</button></div>
+    </form>
+</div>
+</body>
+</html>

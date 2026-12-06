@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Hợp đồng</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between mb-3">
+        <h3>Hợp đồng</h3>
+        <a class="btn btn-primary" th:href="@{/chu-tro/hop-dong/moi}">Lập hợp đồng</a>
+    </div>
+    <table class="table align-middle">
+        <thead><tr><th>ID</th><th>Phòng</th><th>Khách thuê</th><th>Bắt đầu</th><th>Kết thúc</th><th>Trạng thái</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="hopDong : ${dsHopDong}">
+            <td th:text="${hopDong.id}"></td>
+            <td th:text="${hopDong.phong.soPhong}"></td>
+            <td th:text="${hopDong.khachThue.hoTen}"></td>
+            <td th:text="${hopDong.ngayBatDau}"></td>
+            <td th:text="${hopDong.ngayKetThuc}"></td>
+            <td th:text="${hopDong.trangThai}"></td>
+            <td>
+                <form th:if="${hopDong.trangThai.name() == 'HIEU_LUC'}"
+                      th:action="@{/chu-tro/hop-dong/{id}/ket-thuc(id=${hopDong.id})}" method="post">
+                    <button class="btn btn-sm btn-outline-danger">Kết thúc</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

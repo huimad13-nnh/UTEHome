@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Phòng còn trống</title></head>
+<body>
+<div layout:fragment="content">
+    <h3>Phòng còn trống</h3>
+    <table class="table">
+        <thead><tr><th>Phòng</th><th>Nhà trọ</th><th>Địa chỉ</th><th>Diện tích</th><th>Giá thuê</th></tr></thead>
+        <tbody>
+        <tr th:each="phong : ${dsPhong}">
+            <td th:text="${phong.soPhong}"></td>
+            <td th:text="${phong.nhaTro.ten}"></td>
+            <td th:text="${phong.nhaTro.diaChi}"></td>
+            <td th:text="${phong.dienTich} + ' m²'"></td>
+            <td th:text="${#numbers.formatDecimal(phong.giaThue, 0, 'POINT', 0, 'COMMA')} + ' đ'"></td>
+        </tr>
+        <tr th:if="${dsPhong.isEmpty()}"><td colspan="5" class="text-muted">Chưa có phòng trống</td></tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

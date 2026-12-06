@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Hóa đơn</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between mb-3">
+        <h3>Hóa đơn</h3>
+        <a class="btn btn-primary" th:href="@{/chu-tro/hoa-don/moi}">Lập hóa đơn</a>
+    </div>
+    <table class="table align-middle">
+        <thead><tr><th>Tháng</th><th>Phòng</th><th>Khách</th><th>Tiền phòng</th><th>Điện</th><th>Nước</th><th>Tổng</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="hoaDon : ${dsHoaDon}">
+            <td th:text="${hoaDon.thang + '/' + hoaDon.nam}"></td>
+            <td th:text="${hoaDon.hopDong.phong.soPhong}"></td>
+            <td th:text="${hoaDon.hopDong.khachThue.hoTen}"></td>
+            <td th:text="${#numbers.formatDecimal(hoaDon.tienPhong, 0, 'POINT', 0, 'COMMA')} + ' đ'"></td>
+            <td th:text="${hoaDon.soDien}"></td>
+            <td th:text="${hoaDon.soNuoc}"></td>
+            <td class="fw-bold" th:text="${#numbers.formatDecimal(hoaDon.tongTien, 0, 'POINT', 0, 'COMMA')} + ' đ'"></td>
+            <td>
+                <span th:if="${hoaDon.daThanhToan}" class="badge bg-success">Đã thanh toán</span>
+                <form th:unless="${hoaDon.daThanhToan}"
+                      th:action="@{/chu-tro/hoa-don/{id}/thanh-toan(id=${hoaDon.id})}" method="post">
+                    <button class="btn btn-sm btn-outline-success">Thanh toán</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
