@@ -5,35 +5,66 @@
 <body>
 <div layout:fragment="content">
     <h3>Lập hóa đơn</h3>
-    <form th:action="@{/chu-tro/hoa-don}" th:object="${hoaDon}" method="post" class="row g-3" style="max-width:700px">
-        <div class="col-12">
-            <label class="form-label">Hợp đồng</label>
+
+    <!-- Bước 1: chọn hợp đồng + tháng -->
+    <form th:action="@{/chu-tro/hoa-don/moi}" method="get" class="row g-2 mb-4" style="max-width:700px">
+        <div class="col-md-6">
             <select name="hopDongId" class="form-select" required>
-                <option th:each="hd : ${dsHopDong}" th:value="${hd.id}" th:selected="${hd.id == hopDongId}"
-                        th:text="${'#' + hd.id + ' - Phòng ' + hd.phong.soPhong + ' - ' + hd.khachThue.hoTen + ' - ' + hd.trangThai}"></option>
+                <option value="">-- Chọn hợp đồng --</option>
+                <option th:each="hd : ${dsHopDong}" th:value="${hd.id}" th:selected="${hd.id == form.hopDongId}"
+                        th:text="${'#' + hd.id + ' - Phòng ' + hd.phong.soPhong + ' - ' + hd.khachThue.hoTen}"></option>
             </select>
         </div>
-        <div class="col-md-3">
-            <label class="form-label">Tháng</label>
-            <input type="number" min="1" max="12" th:field="*{thang}" class="form-control" th:errorclass="is-invalid">
-            <div class="invalid-feedback" th:errors="*{thang}"></div>
+        <div class="col-md-2"><input type="number" name="thang" min="1" max="12" th:value="${form.thang}" class="form-control" placeholder="Tháng"></div>
+        <div class="col-md-2"><input type="number" name="nam" min="2000" th:value="${form.nam}" class="form-control" placeholder="Năm"></div>
+        <div class="col-md-2"><button class="btn btn-outline-primary w-100">Chọn</button></div>
+    </form>
+
+    <!-- Bước 2: duyệt chỉ số + phí -->
+    <form th:if="${hopDong}" th:action="@{/chu-tro/hoa-don}" th:object="${form}" method="post" class="row g-3" style="max-width:700px">
+        <input type="hidden" th:field="*{hopDongId}">
+        <input type="hidden" th:field="*{thang}">
+        <input type="hidden" th:field="*{nam}">
+        <div class="col-12 small text-muted">
+            <span th:text="${'Phòng ' + hopDong.phong.soPhong + ' (' + hopDong.phong.loaiPhong.ten + ') - tiền phòng ' + #numbers.formatDecimal(hopDong.giaThue, 0, 'POINT', 0, 'COMMA') + ' đ'}"></span>
+            <span th:if="${hopDong.phong.loaiPhong.theoGiuong}"> - điện nước chia đều theo số người</span>
+            <div th:if="${chiSoThang}"
+                 th:text="${'Chỉ số tháng này: ' + chiSoThang.nguoiNhap + ' nhập, ' + chiSoThang.trangThai}"></div>
+            <div th:unless="${chiSoThang}">Khách chưa nhập chỉ số tháng này</div>
         </div>
-        <div class="col-md-3">
-            <label class="form-label">Năm</label>
-            <input type="number" min="2000" th:field="*{nam}" class="form-control" th:errorclass="is-invalid">
-            <div class="invalid-feedback" th:errors="*{nam}"></div>
+        <div class="col-md-6">
+            <label class="form-label" th:text="${'Chỉ số điện mới (cũ: ' + dienCu + ')'}"></label>
+            <input type="number" th:min="${dienCu}" th:field="*{dienMoi}" class="form-control" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{dienMoi}"></div>
         </div>
-        <div class="col-md-3">
-            <label class="form-label">Số điện (kWh)</label>
-            <input type="number" min="0" th:field="*{soDien}" class="form-control" th:errorclass="is-invalid">
-            <div class="invalid-feedback" th:errors="*{soDien}"></div>
+        <div class="col-md-6">
+            <label class="form-label" th:text="${'Chỉ số nước mới (cũ: ' + nuocCu + ')'}"></label>
+            <input type="number" th:min="${nuocCu}" th:field="*{nuocMoi}" class="form-control" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{nuocMoi}"></div>
         </div>
-        <div class="col-md-3">
-            <label class="form-label">Số nước (m³)</label>
-            <input type="number" min="0" th:field="*{soNuoc}" class="form-control" th:errorclass="is-invalid">
-            <div class="invalid-feedback" th:errors="*{soNuoc}"></div>
+        <div class="col-md-4">
+            <label class="form-label">Phí khác</label>
+            <input type="number" min="0" th:field="*{phiKhac}" class="form-control">
         </div>
-        <div class="col-12"><button class="btn btn-primary">Lập hóa đơn</button></div>
+        <div class="col-md-8">
+            <label class="form-label">Mô tả phí khác</label>
+            <input type="text" th:field="*{moTaPhiKhac}" class="form-control" placeholder="VD: sửa khóa cửa">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Giảm giá</label>
+            <select th:field="*{loaiGiam}" class="form-select">
+                <option value="">Không giảm</option>
+                <option value="PHAN_TRAM">Theo %</option>
+                <option value="SO_TIEN">Số tiền</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Giá trị giảm</label>
+            <input type="number" min="0" th:field="*{giaTriGiam}" class="form-control">
+        </div>
+        <div class="col-md-4 small text-muted align-self-end"
+             th:text="${'Diện ưu tiên: ' + hopDong.khachThue.trangThaiUuTien}"></div>
+        <div class="col-12"><button class="btn btn-primary">Duyệt chỉ số và lập hóa đơn</button></div>
     </form>
 </div>
 </body>

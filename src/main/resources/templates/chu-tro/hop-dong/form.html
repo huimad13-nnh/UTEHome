@@ -5,19 +5,20 @@
 <body>
 <div layout:fragment="content">
     <h3>Lập hợp đồng</h3>
+    <p class="text-muted small">Giá thuê lấy theo giá phòng hiện tại và được chốt vào hợp đồng. Hợp đồng có hiệu lực khi chủ trọ tải ảnh + xác nhận và khách xác nhận.</p>
     <form th:action="@{/chu-tro/hop-dong}" th:object="${hopDong}" method="post" class="row g-3" style="max-width:700px">
         <div class="col-md-6">
-            <label class="form-label">Phòng</label>
+            <label class="form-label">Phòng (còn trống)</label>
             <select name="phongId" class="form-select" required>
                 <option th:each="phong : ${dsPhong}" th:value="${phong.id}" th:selected="${phong.id == phongId}"
-                        th:text="${phong.soPhong + ' - ' + phong.trangThai}"></option>
+                        th:text="${phong.soPhong + ' - ' + phong.loaiPhong.ten + ' - ' + #numbers.formatDecimal(phong.giaThue, 0, 'POINT', 0, 'COMMA') + ' đ'}"></option>
             </select>
         </div>
         <div class="col-md-6">
             <label class="form-label">Khách thuê</label>
             <select name="khachThueId" class="form-select" required>
                 <option th:each="k : ${dsKhachThue}" th:value="${k.id}" th:selected="${k.id == khachThueId}"
-                        th:text="${k.hoTen}"></option>
+                        th:text="${k.hoTen + ' (' + k.gioiTinh + ')' + (k.taiKhoan == null ? ' - chưa có tài khoản' : '')}"></option>
             </select>
         </div>
         <div class="col-md-6">
@@ -27,7 +28,8 @@
         </div>
         <div class="col-md-6">
             <label class="form-label">Ngày kết thúc</label>
-            <input type="date" th:field="*{ngayKetThuc}" class="form-control">
+            <input type="date" th:field="*{ngayKetThuc}" class="form-control" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{ngayKetThuc}"></div>
         </div>
         <div class="col-md-6">
             <label class="form-label">Tiền cọc</label>
@@ -48,6 +50,16 @@
             <label class="form-label">Giá nước / m³</label>
             <input type="number" min="0" th:field="*{giaNuoc}" class="form-control" th:errorclass="is-invalid">
             <div class="invalid-feedback" th:errors="*{giaNuoc}"></div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Chỉ số điện lúc nhận phòng</label>
+            <input type="number" min="0" th:field="*{chiSoDienDau}" class="form-control" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{chiSoDienDau}"></div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Chỉ số nước lúc nhận phòng</label>
+            <input type="number" min="0" th:field="*{chiSoNuocDau}" class="form-control" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{chiSoNuocDau}"></div>
         </div>
         <div class="col-12"><button class="btn btn-primary">Lập hợp đồng</button></div>
     </form>

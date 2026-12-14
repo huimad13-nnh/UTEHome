@@ -1,23 +1,62 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layouts/web}">
-<head><title>Phòng còn trống</title></head>
+<head><title>Tìm phòng</title></head>
 <body>
 <div layout:fragment="content">
-    <h3>Phòng còn trống</h3>
-    <table class="table">
-        <thead><tr><th>Phòng</th><th>Nhà trọ</th><th>Địa chỉ</th><th>Diện tích</th><th>Giá thuê</th></tr></thead>
-        <tbody>
-        <tr th:each="phong : ${dsPhong}">
-            <td th:text="${phong.soPhong}"></td>
-            <td th:text="${phong.nhaTro.ten}"></td>
-            <td th:text="${phong.nhaTro.diaChi}"></td>
-            <td th:text="${phong.dienTich} + ' m²'"></td>
-            <td th:text="${#numbers.formatDecimal(phong.giaThue, 0, 'POINT', 0, 'COMMA')} + ' đ'"></td>
-        </tr>
-        <tr th:if="${dsPhong.isEmpty()}"><td colspan="5" class="text-muted">Chưa có phòng trống</td></tr>
-        </tbody>
-    </table>
+    <h3 class="mb-3">Phòng đang cho thuê</h3>
+    <form th:action="@{/}" method="get" class="row g-2 mb-4" style="max-width:700px">
+        <div class="col-md-5">
+            <select name="tinhThanh" class="form-select" onchange="this.form.phuongXa.value='';this.form.submit()">
+                <option value="">Tất cả tỉnh / thành</option>
+                <option th:each="t : ${dsTinhThanh}" th:value="${t}" th:text="${t}" th:selected="${t == tinhThanh}"></option>
+            </select>
+        </div>
+        <div class="col-md-5">
+            <select name="phuongXa" class="form-select" th:disabled="${dsPhuongXa.isEmpty()}">
+                <option value="">Tất cả phường / xã</option>
+                <option th:each="px : ${dsPhuongXa}" th:value="${px}" th:text="${px}" th:selected="${px == phuongXa}"></option>
+            </select>
+        </div>
+        <div class="col-md-2"><button class="btn btn-outline-primary w-100">Lọc</button></div>
+    </form>
+    <div class="row g-3">
+        <div class="col-md-6 col-lg-4" th:each="phong : ${dsPhong}">
+            <div class="card h-100">
+                <img th:if="${!phong.dsAnh.isEmpty()}" th:src="${phong.dsAnh[0].url}" class="card-img-top"
+                     style="height:180px;object-fit:cover" alt="Ảnh phòng">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <span th:text="${'Phòng ' + phong.soPhong}"></span>
+                        <span class="badge bg-info text-dark" th:text="${phong.loaiPhong.ten}"></span>
+                    </h5>
+                    <p class="card-text small text-muted mb-2"
+                       th:text="${phong.nhaTro.ten + ' – ' + phong.nhaTro.diaChiDayDu}"></p>
+                    <p class="fw-bold mb-1">
+                        <span th:text="${#numbers.formatDecimal(phong.giaThue, 0, 'POINT', 0, 'COMMA')} + ' đ'"></span>
+                        <span th:text="${phong.loaiPhong.theoGiuong} ? ' / giường / tháng' : ' / tháng'"></span>
+                    </p>
+                    <ul class="list-unstyled small mb-2">
+                        <li th:if="${phong.dienTich}" th:text="${'Diện tích: ' + phong.dienTich + ' m²'}"></li>
+                        <li th:text="${(phong.loaiPhong.theoGiuong ? 'Số giường: ' : 'Tối đa: ') + phong.soNguoiToiDa + ' người'}"></li>
+                        <li th:if="${phong.trangThai.name() == 'CON_TRONG'}" class="text-success">Còn trống</li>
+                        <li th:if="${phong.ngayCoTheVao}" class="text-primary"
+                            th:text="${'Có thể vào từ ' + #temporals.format(phong.ngayCoTheVao, 'dd/MM/yyyy')}"></li>
+                        <li th:if="${phong.thongTinKhac}" th:text="${phong.thongTinKhac}"></li>
+                    </ul>
+                    <p th:if="${phong.quyDinh ?: phong.nhaTro.quyDinh}" class="small fst-italic"
+                       th:text="${'Quy định: ' + (phong.quyDinh ?: phong.nhaTro.quyDinh)}"></p>
+                </div>
+                <div class="card-footer bg-white d-flex gap-2" th:if="${phong.nhaTro.chuTro.soDienThoai}">
+                    <a class="btn btn-sm btn-primary" target="_blank" rel="noopener"
+                       th:href="${'https://zalo.me/' + phong.nhaTro.chuTro.soDienThoai}">Tư vấn qua Zalo</a>
+                    <a class="btn btn-sm btn-outline-secondary" th:href="${'tel:' + phong.nhaTro.chuTro.soDienThoai}"
+                       th:text="${'Gọi ' + phong.nhaTro.chuTro.soDienThoai}"></a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <p th:if="${dsPhong.isEmpty()}" class="text-muted">Chưa có phòng trống</p>
 </div>
 </body>
 </html>

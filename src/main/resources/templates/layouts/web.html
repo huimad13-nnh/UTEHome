@@ -17,6 +17,10 @@
             <li class="nav-item"><a class="nav-link" th:href="@{/chu-tro/hop-dong}">Hợp đồng</a></li>
             <li class="nav-item"><a class="nav-link" th:href="@{/chu-tro/hoa-don}">Hóa đơn</a></li>
         </ul>
+        <ul class="navbar-nav me-auto" sec:authorize="hasRole('KHACH_THUE')">
+            <li class="nav-item"><a class="nav-link" th:href="@{/khach-thue/hop-dong}">Hợp đồng của tôi</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/khach-thue/hoa-don}">Hóa đơn của tôi</a></li>
+        </ul>
         <div class="ms-auto d-flex align-items-center gap-2">
             <span class="text-white" sec:authorize="isAuthenticated()" sec:authentication="principal.hoTen"></span>
             <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">

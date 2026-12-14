@@ -9,16 +9,32 @@
         <a class="btn btn-primary" th:href="@{/chu-tro/hop-dong/moi}">Lập hợp đồng</a>
     </div>
     <table class="table align-middle">
-        <thead><tr><th>ID</th><th>Phòng</th><th>Khách thuê</th><th>Bắt đầu</th><th>Kết thúc</th><th>Trạng thái</th><th></th></tr></thead>
+        <thead><tr><th>ID</th><th>Phòng</th><th>Khách thuê</th><th>Thời gian</th><th>Thời hạn</th><th>Xác nhận</th><th>Trạng thái</th><th></th></tr></thead>
         <tbody>
         <tr th:each="hopDong : ${dsHopDong}">
             <td th:text="${hopDong.id}"></td>
             <td th:text="${hopDong.phong.soPhong}"></td>
             <td th:text="${hopDong.khachThue.hoTen}"></td>
-            <td th:text="${hopDong.ngayBatDau}"></td>
-            <td th:text="${hopDong.ngayKetThuc}"></td>
+            <td th:text="${#temporals.format(hopDong.ngayBatDau, 'dd/MM/yyyy') + ' → ' + #temporals.format(hopDong.ngayKetThuc, 'dd/MM/yyyy')}"></td>
+            <td th:text="${hopDong.thoiHan}"></td>
+            <td class="small">
+                <div th:text="${hopDong.chuTroXacNhanLuc != null} ? '✔ Chủ trọ' : '✘ Chủ trọ'"></div>
+                <div th:text="${hopDong.khachXacNhanLuc != null} ? '✔ Khách' : '✘ Khách'"></div>
+                <a th:if="${hopDong.anhHopDongUrl}" th:href="${hopDong.anhHopDongUrl}" target="_blank">Xem ảnh</a>
+            </td>
             <td th:text="${hopDong.trangThai}"></td>
             <td>
+                <div th:if="${hopDong.trangThai.name() == 'CHO_XAC_NHAN'}" class="d-flex flex-column gap-1">
+                    <form th:if="${hopDong.chuTroXacNhanLuc == null}" th:action="@{/chu-tro/hop-dong/{id}/xac-nhan(id=${hopDong.id})}"
+                          method="post" enctype="multipart/form-data" class="d-flex gap-1">
+                        <input type="file" name="anh" accept="image/*" class="form-control form-control-sm"
+                               th:required="${hopDong.anhHopDongUrl == null}">
+                        <button class="btn btn-sm btn-success text-nowrap">Xác nhận</button>
+                    </form>
+                    <form th:action="@{/chu-tro/hop-dong/{id}/huy(id=${hopDong.id})}" method="post">
+                        <button class="btn btn-sm btn-outline-secondary">Hủy</button>
+                    </form>
+                </div>
                 <form th:if="${hopDong.trangThai.name() == 'HIEU_LUC'}"
                       th:action="@{/chu-tro/hop-dong/{id}/ket-thuc(id=${hopDong.id})}" method="post">
                     <button class="btn btn-sm btn-outline-danger">Kết thúc</button>
