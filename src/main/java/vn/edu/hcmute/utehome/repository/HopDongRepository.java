@@ -1,14 +1,35 @@
 package vn.edu.hcmute.utehome.repository;
 
+import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
 import vn.edu.hcmute.utehome.entity.HopDong;
 import vn.edu.hcmute.utehome.entity.TrangThaiHopDong;
 
 public interface HopDongRepository extends JpaRepository<HopDong, Long> {
-    List<HopDong> findByPhongNhaTroChuTroId(Long chuTroId);
+    List<HopDong> findByPhongNhaTroChuTroIdOrderByIdDesc(Long chuTroId);
 
-    List<HopDong> findByKhachThueTaiKhoanId(Long userId);
+    List<HopDong> findByPhongNhaTroChuTroIdAndTrangThai(Long chuTroId, TrangThaiHopDong trangThai);
 
-    boolean existsByPhongIdAndTrangThai(Long phongId, TrangThaiHopDong trangThai);
+    List<HopDong> findByKhachThueTaiKhoanIdOrderByIdDesc(Long userId);
+
+    List<HopDong> findByPhongIdAndTrangThai(Long phongId, TrangThaiHopDong trangThai);
+
+    /** Đếm hợp đồng đang giữ chỗ của phòng (BR-HD1). */
+    long countByPhongIdAndTrangThaiIn(Long phongId, Collection<TrangThaiHopDong> dsTrangThai);
+
+    /** KTX: số hợp đồng có hiệu lực trong tháng để chia đều điện nước (BR-HĐ3). */
+    @Query("""
+            select count(h) from HopDong h
+            where h.phong.id = :phongId
+              and h.trangThai <> vn.edu.hcmute.utehome.entity.TrangThaiHopDong.CHO_XAC_NHAN
+              and h.ngayBatDau <= :cuoiThang and h.ngayKetThuc >= :dauThang
+            """)
+    long demHopDongTrongThang(@Param("phongId") Long phongId,
+            @Param("dauThang") LocalDate dauThang, @Param("cuoiThang") LocalDate cuoiThang);
 }

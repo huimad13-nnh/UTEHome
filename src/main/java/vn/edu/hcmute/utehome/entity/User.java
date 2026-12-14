@@ -22,11 +22,14 @@ public class User {
     private String password; // BCrypt
 
     @NotBlank
+    @Column(nullable = false)
     private String hoTen;
 
     @Email
     private String email;
 
+    /** Dùng cho nút Zalo / gọi điện của chủ trọ. */
+    @Column(length = 15)
     private String soDienThoai;
 
     @Enumerated(EnumType.STRING)
