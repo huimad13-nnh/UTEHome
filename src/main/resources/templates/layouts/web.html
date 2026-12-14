@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title layout:title-pattern="$CONTENT_TITLE - UTEHome">UTEHome</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand navbar-dark bg-primary mb-4">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/}">UTEHome</a>
+        <ul class="navbar-nav me-auto" sec:authorize="hasRole('CHU_TRO')">
+            <li class="nav-item"><a class="nav-link" th:href="@{/chu-tro/phong}">Phòng</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/chu-tro/hop-dong}">Hợp đồng</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/chu-tro/hoa-don}">Hóa đơn</a></li>
+        </ul>
+        <ul class="navbar-nav me-auto" sec:authorize="hasRole('KHACH_THUE')">
+            <li class="nav-item"><a class="nav-link" th:href="@{/khach-thue/hop-dong}">Hợp đồng của tôi</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/khach-thue/hoa-don}">Hóa đơn của tôi</a></li>
+        </ul>
+        <div class="ms-auto d-flex align-items-center gap-2">
+            <span class="text-white" sec:authorize="isAuthenticated()" sec:authentication="principal.hoTen"></span>
+            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
+                <button class="btn btn-sm btn-light">Đăng xuất</button>
+            </form>
+            <a sec:authorize="!isAuthenticated()" class="btn btn-sm btn-light" th:href="@{/login}">Đăng nhập</a>
+        </div>
+    </div>
+</nav>
+<main class="container">
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+    <div layout:fragment="content"></div>
+</main>
+</body>
+</html>

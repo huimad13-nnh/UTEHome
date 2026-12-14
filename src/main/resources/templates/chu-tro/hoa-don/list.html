@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Hóa đơn</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between mb-3">
+        <h3>Hóa đơn</h3>
+        <a class="btn btn-primary" th:href="@{/chu-tro/hoa-don/moi}">Lập hóa đơn</a>
+    </div>
+    <table class="table align-middle small">
+        <thead><tr><th>Tháng</th><th>Phòng</th><th>Khách</th><th>Phòng + DV + khác</th><th>Điện</th><th>Nước</th><th>Giảm</th><th>Nợ cũ</th><th>Tổng</th><th>Đã trả</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="hoaDon : ${dsHoaDon}">
+            <td th:text="${hoaDon.thang + '/' + hoaDon.nam}"></td>
+            <td th:text="${hoaDon.hopDong.phong.soPhong}"></td>
+            <td th:text="${hoaDon.hopDong.khachThue.hoTen}"></td>
+            <td th:text="${#numbers.formatDecimal(hoaDon.tienPhong + hoaDon.phiDichVu + hoaDon.phiKhac, 0, 'POINT', 0, 'COMMA')}"></td>
+            <td>
+                <span th:text="${#numbers.formatDecimal(hoaDon.tienDien, 0, 'POINT', 0, 'COMMA')}"></span>
+                <div class="text-muted" th:text="${hoaDon.chiSo.soDien + ' kWh' + (hoaDon.soNguoiChia > 1 ? ' ÷ ' + hoaDon.soNguoiChia : '')}"></div>
+            </td>
+            <td>
+                <span th:text="${#numbers.formatDecimal(hoaDon.tienNuoc, 0, 'POINT', 0, 'COMMA')}"></span>
+                <div class="text-muted" th:text="${hoaDon.chiSo.soNuoc + ' m³' + (hoaDon.soNguoiChia > 1 ? ' ÷ ' + hoaDon.soNguoiChia : '')}"></div>
+            </td>
+            <td th:text="${#numbers.formatDecimal(hoaDon.tienGiam, 0, 'POINT', 0, 'COMMA')}"></td>
+            <td th:text="${#numbers.formatDecimal(hoaDon.noKyTruoc, 0, 'POINT', 0, 'COMMA')}"></td>
+            <td class="fw-bold" th:text="${#numbers.formatDecimal(hoaDon.tongTien, 0, 'POINT', 0, 'COMMA')} + ' đ'"></td>
+            <td th:text="${#numbers.formatDecimal(hoaDon.daTra, 0, 'POINT', 0, 'COMMA')}"></td>
+            <td>
+                <span th:unless="${hoaDon.conMo}" class="badge"
+                      th:classappend="${hoaDon.trangThai.name() == 'DA_THANH_TOAN'} ? 'bg-success' : 'bg-secondary'"
+                      th:text="${hoaDon.trangThai.name() == 'DA_THANH_TOAN'} ? 'Đã thanh toán' : 'Đã chuyển nợ'"></span>
+                <form th:if="${hoaDon.conMo}" th:action="@{/chu-tro/hoa-don/{id}/thanh-toan(id=${hoaDon.id})}"
+                      method="post" class="d-flex gap-1">
+                    <input type="number" name="soTien" min="1" th:max="${hoaDon.conNo}" th:value="${hoaDon.conNo}"
+                           class="form-control form-control-sm" style="width:120px" required>
+                    <button class="btn btn-sm btn-outline-success text-nowrap">Thu</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

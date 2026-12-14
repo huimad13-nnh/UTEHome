@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Phòng của tôi</title></head>
+<body>
+<div layout:fragment="content">
+    <h3>Phòng của tôi</h3>
+    <table class="table align-middle">
+        <thead><tr><th>ID</th><th>Phòng</th><th>Loại</th><th>Nhà trọ</th><th>Giá thuê</th><th>Sức chứa</th><th>Trạng thái</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="phong : ${dsPhong}">
+            <td th:text="${phong.id}"></td>
+            <td th:text="${phong.soPhong}"></td>
+            <td th:text="${phong.loaiPhong.ten}"></td>
+            <td th:text="${phong.nhaTro.ten}"></td>
+            <td th:text="${#numbers.formatDecimal(phong.giaThue, 0, 'POINT', 0, 'COMMA')} + ' đ'"></td>
+            <td th:text="${phong.soNguoiToiDa} + (${phong.loaiPhong.theoGiuong} ? ' giường' : ' người')"></td>
+            <td><span class="badge"
+                      th:classappend="${phong.trangThai.name() == 'CON_TRONG'} ? 'bg-success' : (${phong.trangThai.name() == 'DA_THUE'} ? 'bg-secondary' : 'bg-warning text-dark')"
+                      th:text="${phong.trangThai}"></span></td>
+            <td><a th:if="${phong.trangThai.name() == 'CON_TRONG'}" class="btn btn-sm btn-primary"
+                   th:href="@{/chu-tro/hop-dong/moi(phongId=${phong.id})}">Lập hợp đồng</a></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

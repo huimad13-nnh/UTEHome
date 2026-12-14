@@ -1,0 +1,16 @@
+package vn.edu.hcmute.utehome.repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import vn.edu.hcmute.utehome.entity.TrangThaiYeuCau;
+import vn.edu.hcmute.utehome.entity.YeuCau;
+
+public interface YeuCauRepository extends JpaRepository<YeuCau, Long> {
+    List<YeuCau> findByKhachThueChuTroIdOrderByThoiGianDesc(Long chuTroId);
+
+    List<YeuCau> findByKhachThueChuTroIdAndTrangThai(Long chuTroId, TrangThaiYeuCau trangThai);
+
+    List<YeuCau> findByKhachThueTaiKhoanIdOrderByThoiGianDesc(Long userId);
+}

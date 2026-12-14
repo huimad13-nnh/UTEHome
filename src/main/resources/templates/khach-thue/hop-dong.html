@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Hợp đồng của tôi</title></head>
+<body>
+<div layout:fragment="content">
+    <h3>Hợp đồng của tôi</h3>
+    <div class="card mb-3" th:each="hopDong : ${dsHopDong}">
+        <div class="card-body">
+            <h5 class="card-title" th:text="${'Phòng ' + hopDong.phong.soPhong + ' - ' + hopDong.phong.nhaTro.ten}"></h5>
+            <p class="mb-1" th:text="${#temporals.format(hopDong.ngayBatDau, 'dd/MM/yyyy') + ' → ' + #temporals.format(hopDong.ngayKetThuc, 'dd/MM/yyyy') + ' (' + hopDong.thoiHan + ')'}"></p>
+            <p class="mb-1" th:text="${'Giá thuê: ' + #numbers.formatDecimal(hopDong.giaThue, 0, 'POINT', 0, 'COMMA') + ' đ, cọc ' + #numbers.formatDecimal(hopDong.tienCoc, 0, 'POINT', 0, 'COMMA') + ' đ'}"></p>
+            <p class="mb-1" th:text="${'Trạng thái: ' + hopDong.trangThai}"></p>
+            <a th:if="${hopDong.anhHopDongUrl}" th:href="${hopDong.anhHopDongUrl}" target="_blank">Xem ảnh hợp đồng</a>
+
+            <form th:if="${hopDong.trangThai.name() == 'CHO_XAC_NHAN' and hopDong.khachXacNhanLuc == null}"
+                  th:action="@{/khach-thue/hop-dong/{id}/xac-nhan(id=${hopDong.id})}" method="post" class="mt-2">
+                <button class="btn btn-success">Tôi xác nhận hợp đồng</button>
+            </form>
+
+            <form th:if="${hopDong.trangThai.name() == 'HIEU_LUC'}"
+                  th:action="@{/khach-thue/hop-dong/{id}/chi-so(id=${hopDong.id})}" method="post" class="row g-2 mt-2">
+                <div class="col-12 small text-muted"
+                     th:text="${'Nhập chỉ số công tơ trước ngày ' + hopDong.phong.nhaTro.ngayChotChiSo + ' hằng tháng'}"></div>
+                <div class="col-md-2"><input type="number" name="thang" min="1" max="12" th:value="${thang}" class="form-control" required></div>
+                <div class="col-md-2"><input type="number" name="nam" min="2000" th:value="${nam}" class="form-control" required></div>
+                <div class="col-md-3"><input type="number" name="dienMoi" min="0" class="form-control" placeholder="Chỉ số điện" required></div>
+                <div class="col-md-3"><input type="number" name="nuocMoi" min="0" class="form-control" placeholder="Chỉ số nước" required></div>
+                <div class="col-md-2"><button class="btn btn-outline-primary w-100">Gửi</button></div>
+            </form>
+        </div>
+    </div>
+    <p th:if="${dsHopDong.isEmpty()}" class="text-muted">Chưa có hợp đồng</p>
+</div>
+</body>
+</html>

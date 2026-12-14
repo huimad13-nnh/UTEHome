@@ -1,8 +1,9 @@
 package vn.edu.hcmute.utehome.entity;
 
+import java.time.LocalDateTime;
+
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
-import java.time.LocalDateTime;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -20,11 +21,15 @@ public class TinNhan {
     @Column(nullable = false)
     private LocalDateTime thoiGian = LocalDateTime.now();
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "nguoi_gui_id", nullable = false)
-    private User nguoiGui;
+    /** true: admin gửi, false: khách vãng lai gửi. */
+    private boolean tuAdmin;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "nguoi_nhan_id", nullable = false)
-    private User nguoiNhan;
+    @JoinColumn(name = "cuoc_tro_chuyen_id", nullable = false)
+    private CuocTroChuyen cuocTroChuyen;
+
+    /** Null nếu khách gửi. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "admin_id")
+    private User admin;
 }

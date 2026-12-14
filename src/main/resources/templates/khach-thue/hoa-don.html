@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Hóa đơn của tôi</title></head>
+<body>
+<div layout:fragment="content">
+    <h3>Hóa đơn của tôi</h3>
+    <table class="table align-middle small">
+        <thead><tr><th>Tháng</th><th>Phòng</th><th>Tiền phòng</th><th>Điện</th><th>Nước</th><th>DV + khác</th><th>Giảm</th><th>Nợ cũ</th><th>Tổng</th><th>Còn nợ</th><th>Trạng thái</th></tr></thead>
+        <tbody>
+        <tr th:each="hoaDon : ${dsHoaDon}">
+            <td th:text="${hoaDon.thang + '/' + hoaDon.nam}"></td>
+            <td th:text="${hoaDon.hopDong.phong.soPhong}"></td>
+            <td th:text="${#numbers.formatDecimal(hoaDon.tienPhong, 0, 'POINT', 0, 'COMMA')}"></td>
+            <td th:text="${#numbers.formatDecimal(hoaDon.tienDien, 0, 'POINT', 0, 'COMMA')}"></td>
+            <td th:text="${#numbers.formatDecimal(hoaDon.tienNuoc, 0, 'POINT', 0, 'COMMA')}"></td>
+            <td th:title="${hoaDon.moTaPhiKhac}" th:text="${#numbers.formatDecimal(hoaDon.phiDichVu + hoaDon.phiKhac, 0, 'POINT', 0, 'COMMA')}"></td>
+            <td th:text="${#numbers.formatDecimal(hoaDon.tienGiam, 0, 'POINT', 0, 'COMMA')}"></td>
+            <td th:text="${#numbers.formatDecimal(hoaDon.noKyTruoc, 0, 'POINT', 0, 'COMMA')}"></td>
+            <td class="fw-bold" th:text="${#numbers.formatDecimal(hoaDon.tongTien, 0, 'POINT', 0, 'COMMA')} + ' đ'"></td>
+            <td th:text="${hoaDon.conMo} ? ${#numbers.formatDecimal(hoaDon.conNo, 0, 'POINT', 0, 'COMMA')} : '0'"></td>
+            <td th:text="${hoaDon.trangThai}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${dsHoaDon.isEmpty()}" class="text-muted">Chưa có hóa đơn</p>
+</div>
+</body>
+</html>
