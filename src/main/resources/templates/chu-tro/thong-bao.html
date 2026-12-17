@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Gửi thông báo</title></head>
+<body>
+<div layout:fragment="content">
+    <h3>Gửi thông báo cho khách thuê</h3>
+    <form th:action="@{/chu-tro/thong-bao}" method="post" class="row g-3 mb-5" style="max-width:700px">
+        <div class="col-md-6">
+            <label class="form-label">Gửi cho</label>
+            <select name="khachThueId" class="form-select">
+                <option value="">Tất cả khách đang thuê</option>
+                <option th:each="k : ${dsKhach}" th:value="${k.id}" th:text="${k.hoTen + ' (' + k.taiKhoan.username + ')'}"></option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Nhà trọ (khi gửi tất cả)</label>
+            <select name="nhaTroId" class="form-select">
+                <option value="">Mọi nhà trọ</option>
+                <option th:each="n : ${dsNhaTro}" th:value="${n.id}" th:text="${n.ten}"></option>
+            </select>
+        </div>
+        <div class="col-12">
+            <input type="text" name="tieuDe" class="form-control" placeholder="Tiêu đề" maxlength="255" required>
+        </div>
+        <div class="col-12">
+            <textarea name="noiDung" rows="4" class="form-control" placeholder="Nội dung" maxlength="2000" required></textarea>
+        </div>
+        <div class="col-12"><button class="btn btn-primary">Gửi</button></div>
+    </form>
+
+    <h5>Đã gửi gần đây</h5>
+    <table class="table table-sm">
+        <thead><tr><th>Thời gian</th><th>Người nhận</th><th>Tiêu đề</th><th>Đã đọc</th></tr></thead>
+        <tbody>
+        <tr th:each="tb : ${dsDaGui}">
+            <td th:text="${#temporals.format(tb.thoiGian, 'dd/MM HH:mm')}"></td>
+            <td th:text="${tb.nguoiNhan.hoTen}"></td>
+            <td th:text="${tb.tieuDe}"></td>
+            <td th:text="${tb.daDoc} ? '✔' : ''"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Khách thuê</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between mb-3">
+        <h3>Khách thuê</h3>
+        <a class="btn btn-primary" th:href="@{/chu-tro/khach-thue/moi}">Thêm khách</a>
+    </div>
+    <table class="table align-middle">
+        <thead><tr><th>Họ tên</th><th>Giới tính</th><th>CCCD</th><th>SĐT</th><th>MSSV</th><th>Tài khoản</th><th>Ưu tiên</th><th>Đã xác nhận TT</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="k : ${dsKhachThue}">
+            <td th:text="${k.hoTen}"></td>
+            <td th:text="${k.gioiTinh.name() == 'NAM'} ? 'Nam' : 'Nữ'"></td>
+            <td th:text="${k.cccd}"></td>
+            <td th:text="${k.soDienThoai}"></td>
+            <td th:text="${k.mssv}"></td>
+            <td th:text="${k.taiKhoan != null} ? ${k.taiKhoan.username} : '—'"></td>
+            <td th:text="${k.dienUuTien != null} ? ${k.dienUuTien + ' (' + k.trangThaiUuTien + ')'} : '—'"></td>
+            <td th:text="${k.daXacNhanThongTin} ? '✔' : '✘'"></td>
+            <td class="d-flex gap-1">
+                <a class="btn btn-sm btn-outline-primary" th:href="@{/chu-tro/khach-thue/{id}/sua(id=${k.id})}">Sửa</a>
+                <form th:action="@{/chu-tro/khach-thue/{id}/xoa(id=${k.id})}" method="post"
+                      onsubmit="return confirm('Xóa khách thuê này?')">
+                    <button class="btn btn-sm btn-outline-danger">Xóa</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${dsKhachThue.isEmpty()}" class="text-muted">Chưa có khách thuê</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Khách thuê</title></head>
+<body>
+<div layout:fragment="content">
+    <h3 th:text="${khach.id == null} ? 'Thêm khách thuê' : 'Sửa khách thuê'"></h3>
+    <p class="text-muted small" th:if="${khach.id != null}">Sau khi sửa, khách cần xác nhận lại thông tin. Đổi diện ưu tiên thì admin phải duyệt lại.</p>
+    <form th:action="@{/chu-tro/khach-thue}" th:object="${khach}" method="post" class="row g-3" style="max-width:700px">
+        <input type="hidden" th:field="*{id}">
+        <div class="col-md-8">
+            <label class="form-label">Họ tên</label>
+            <input type="text" th:field="*{hoTen}" class="form-control" th:errorclass="is-invalid" required>
+            <div class="invalid-feedback" th:errors="*{hoTen}"></div>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Giới tính</label>
+            <select th:field="*{gioiTinh}" class="form-select" required>
+                <option th:each="g : ${dsGioiTinh}" th:value="${g}" th:text="${g.name() == 'NAM'} ? 'Nam' : 'Nữ'"></option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">CCCD</label>
+            <input type="text" th:field="*{cccd}" class="form-control" th:errorclass="is-invalid" maxlength="12" pattern="\d{12}" required>
+            <div class="invalid-feedback" th:errors="*{cccd}"></div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Số điện thoại</label>
+            <input type="tel" th:field="*{soDienThoai}" class="form-control" maxlength="15">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Gmail</label>
+            <input type="email" th:field="*{gmail}" class="form-control" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{gmail}"></div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">MSSV</label>
+            <input type="text" th:field="*{mssv}" class="form-control" maxlength="20">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Thường trú</label>
+            <input type="text" th:field="*{thuongTru}" class="form-control">
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Tạm trú</label>
+            <input type="text" th:field="*{tamTru}" class="form-control">
+        </div>
+        <div class="col-12">
+            <label class="form-label">Diện ưu tiên (nếu có)</label>
+            <input type="text" th:field="*{dienUuTien}" class="form-control" placeholder="VD: con thương binh, hộ nghèo">
+            <small class="text-muted" th:if="${khach.id != null}" th:text="'Trạng thái duyệt: ' + ${khach.trangThaiUuTien}"></small>
+        </div>
+        <div class="col-12 d-flex gap-2">
+            <button class="btn btn-primary">Lưu</button>
+            <a class="btn btn-outline-secondary" th:href="@{/chu-tro/khach-thue}">Quay lại</a>
+        </div>
+    </form>
+
+    <!-- Tài khoản đăng nhập cho khách -->
+    <div th:if="${khach.id != null}" class="mt-5" style="max-width:700px">
+        <h5>Tài khoản đăng nhập</h5>
+        <p th:if="${khach.taiKhoan != null}" th:text="'Đã có tài khoản: ' + ${khach.taiKhoan.username}"></p>
+        <form th:if="${khach.taiKhoan == null}" th:action="@{/chu-tro/khach-thue/{id}/tai-khoan(id=${khach.id})}"
+              method="post" class="row g-2">
+            <div class="col-md-5">
+                <input type="text" name="username" class="form-control" placeholder="Tên đăng nhập"
+                       th:value="${khach.soDienThoai}" pattern="[A-Za-z0-9._]{4,50}" required>
+            </div>
+            <div class="col-md-4">
+                <input type="text" name="matKhau" class="form-control" placeholder="Mật khẩu (≥ 6 ký tự)" minlength="6" required>
+            </div>
+            <div class="col-md-3"><button class="btn btn-success w-100">Tạo tài khoản</button></div>
+            <small class="text-muted">Khách cần tài khoản để xác nhận hợp đồng, nhập chỉ số và xem hóa đơn.</small>
+        </form>
+    </div>
+</div>
+</body>
+</html>

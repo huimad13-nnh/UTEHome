@@ -6,13 +6,17 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import lombok.RequiredArgsConstructor;
+import vn.edu.hcmute.utehome.entity.LoaiYeuCau;
 import vn.edu.hcmute.utehome.security.NguoiDung;
 import vn.edu.hcmute.utehome.services.ChiSoService;
 import vn.edu.hcmute.utehome.services.HoaDonService;
 import vn.edu.hcmute.utehome.services.HopDongService;
+import vn.edu.hcmute.utehome.services.KhachThueService;
+import vn.edu.hcmute.utehome.services.YeuCauService;
 
 /** Trang của khách thuê: hợp đồng, hóa đơn, nhập chỉ số. Chỉ thấy dữ liệu của mình (BR-Q2). */
 @Controller
@@ -22,6 +26,48 @@ public class KhachThueController {
     private final HopDongService hopDongService;
     private final HoaDonService hoaDonService;
     private final ChiSoService chiSoService;
+    private final KhachThueService khachThueService;
+    private final YeuCauService yeuCauService;
+
+    /** Thông tin cá nhân + yêu cầu + diện ưu tiên. */
+    @GetMapping("/thong-tin")
+    public String thongTin(@AuthenticationPrincipal NguoiDung nd, Model model) {
+        model.addAttribute("khach", khachThueService.layTheoTaiKhoan(nd.getId()));
+        model.addAttribute("dsYeuCau", yeuCauService.dsCuaKhach(nd.getId()));
+        model.addAttribute("dsLoaiYeuCau", LoaiYeuCau.values());
+        return "khach-thue/thong-tin";
+    }
+
+    @PostMapping("/thong-tin/xac-nhan")
+    public String xacNhanThongTin(@AuthenticationPrincipal NguoiDung nd, RedirectAttributes ra) {
+        khachThueService.xacNhanThongTin(nd.getId());
+        ra.addFlashAttribute("success", "Đã xác nhận thông tin cá nhân");
+        return "redirect:/khach-thue/thong-tin";
+    }
+
+    @PostMapping("/yeu-cau")
+    public String guiYeuCau(@RequestParam(required = false) LoaiYeuCau loai, @RequestParam String noiDung,
+            @AuthenticationPrincipal NguoiDung nd, RedirectAttributes ra) {
+        try {
+            yeuCauService.gui(nd.getId(), loai, noiDung);
+            ra.addFlashAttribute("success", "Đã gửi yêu cầu cho chủ trọ");
+        } catch (IllegalStateException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/khach-thue/thong-tin";
+    }
+
+    @PostMapping("/uu-tien")
+    public String khaiBaoUuTien(@RequestParam String dienUuTien, @RequestParam(required = false) MultipartFile minhChung,
+            @AuthenticationPrincipal NguoiDung nd, RedirectAttributes ra) {
+        try {
+            khachThueService.khaiBaoUuTien(nd.getId(), dienUuTien, minhChung);
+            ra.addFlashAttribute("success", "Đã gửi diện ưu tiên, chờ admin duyệt");
+        } catch (IllegalStateException e) {
+            ra.addFlashAttribute("error", e.getMessage());
+        }
+        return "redirect:/khach-thue/thong-tin";
+    }
 
     @GetMapping("/hop-dong")
     public String dsHopDong(@AuthenticationPrincipal NguoiDung nd, Model model) {

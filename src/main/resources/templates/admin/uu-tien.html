@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Duyệt diện ưu tiên</title></head>
+<body>
+<div layout:fragment="content">
+    <h3>Diện ưu tiên chờ duyệt</h3>
+    <table class="table align-middle">
+        <thead><tr><th>Khách</th><th>MSSV</th><th>Chủ trọ</th><th>Diện ưu tiên</th><th>Minh chứng</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="k : ${dsKhach}">
+            <td th:text="${k.hoTen}"></td>
+            <td th:text="${k.mssv}"></td>
+            <td th:text="${k.chuTro.hoTen}"></td>
+            <td th:text="${k.dienUuTien}"></td>
+            <td>
+                <a th:if="${k.anhMinhChungUrl}" th:href="${k.anhMinhChungUrl}" target="_blank">
+                    <img th:src="${k.anhMinhChungUrl}" style="height:80px" class="rounded border" alt="Minh chứng">
+                </a>
+                <span th:unless="${k.anhMinhChungUrl}" class="text-muted">Chủ trọ nhập, chưa có ảnh</span>
+            </td>
+            <td>
+                <form th:action="@{/admin/uu-tien/{id}(id=${k.id})}" method="post" class="d-flex gap-1">
+                    <button name="duyet" value="true" class="btn btn-sm btn-success">Duyệt</button>
+                    <button name="duyet" value="false" class="btn btn-sm btn-outline-danger">Từ chối</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${dsKhach.isEmpty()}" class="text-muted">Không có hồ sơ chờ duyệt</p>
+</div>
+</body>
+</html>

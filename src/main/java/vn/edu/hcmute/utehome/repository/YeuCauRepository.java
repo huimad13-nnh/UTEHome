@@ -12,5 +12,7 @@ public interface YeuCauRepository extends JpaRepository<YeuCau, Long> {
 
     List<YeuCau> findByKhachThueChuTroIdAndTrangThai(Long chuTroId, TrangThaiYeuCau trangThai);
 
+    long countByKhachThueChuTroIdAndTrangThai(Long chuTroId, TrangThaiYeuCau trangThai);
+
     List<YeuCau> findByKhachThueTaiKhoanIdOrderByThoiGianDesc(Long userId);
 }
