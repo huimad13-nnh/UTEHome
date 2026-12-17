@@ -4,7 +4,6 @@
 <head><title>Phòng của tôi</title></head>
 <body>
 <div layout:fragment="content">
-<<<<<<< HEAD
     <div class="d-flex justify-content-between mb-3">
         <h3>Phòng của tôi</h3>
         <a class="btn btn-primary" th:href="@{/chu-tro/phong/moi(nhaTroId=${nhaTroId})}">Thêm phòng</a>
@@ -19,20 +18,11 @@
         <thead><tr><th>Phòng</th><th>Loại</th><th>Nhà trọ</th><th>Giá thuê</th><th>Sức chứa</th><th>Ảnh</th><th>Trạng thái</th><th></th></tr></thead>
         <tbody>
         <tr th:each="phong : ${dsPhong}">
-=======
-    <h3>Phòng của tôi</h3>
-    <table class="table align-middle">
-        <thead><tr><th>ID</th><th>Phòng</th><th>Loại</th><th>Nhà trọ</th><th>Giá thuê</th><th>Sức chứa</th><th>Trạng thái</th><th></th></tr></thead>
-        <tbody>
-        <tr th:each="phong : ${dsPhong}">
-            <td th:text="${phong.id}"></td>
->>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
             <td th:text="${phong.soPhong}"></td>
             <td th:text="${phong.loaiPhong.ten}"></td>
             <td th:text="${phong.nhaTro.ten}"></td>
             <td th:text="${#numbers.formatDecimal(phong.giaThue, 0, 'POINT', 0, 'COMMA')} + ' đ'"></td>
             <td th:text="${phong.soNguoiToiDa} + (${phong.loaiPhong.theoGiuong} ? ' giường' : ' người')"></td>
-<<<<<<< HEAD
             <td th:text="${phong.dsAnh.size()} + '/5'"></td>
             <td><span class="badge"
                       th:classappend="${phong.trangThai.name() == 'CON_TRONG'} ? 'bg-success' : (${phong.trangThai.name() == 'DA_THUE'} ? 'bg-secondary' : 'bg-warning text-dark')"
@@ -50,16 +40,6 @@
         </tbody>
     </table>
     <p th:if="${dsPhong.isEmpty()}" class="text-muted">Chưa có phòng</p>
-=======
-            <td><span class="badge"
-                      th:classappend="${phong.trangThai.name() == 'CON_TRONG'} ? 'bg-success' : (${phong.trangThai.name() == 'DA_THUE'} ? 'bg-secondary' : 'bg-warning text-dark')"
-                      th:text="${phong.trangThai}"></span></td>
-            <td><a th:if="${phong.trangThai.name() == 'CON_TRONG'}" class="btn btn-sm btn-primary"
-                   th:href="@{/chu-tro/hop-dong/moi(phongId=${phong.id})}">Lập hợp đồng</a></td>
-        </tr>
-        </tbody>
-    </table>
->>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
 </div>
 </body>
 </html>

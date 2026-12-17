@@ -3,35 +3,25 @@ package vn.edu.hcmute.utehome.services;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
-<<<<<<< HEAD
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
-=======
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
->>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
 import org.springframework.web.server.ResponseStatusException;
 
 import lombok.RequiredArgsConstructor;
 import vn.edu.hcmute.utehome.entity.KhachThue;
-<<<<<<< HEAD
 import vn.edu.hcmute.utehome.entity.TrangThaiUuTien;
 import vn.edu.hcmute.utehome.entity.User;
 import vn.edu.hcmute.utehome.entity.VaiTro;
 import vn.edu.hcmute.utehome.repository.HopDongRepository;
 import vn.edu.hcmute.utehome.repository.KhachThueRepository;
 import vn.edu.hcmute.utehome.repository.UserRepository;
-=======
-import vn.edu.hcmute.utehome.repository.KhachThueRepository;
->>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class KhachThueService {
-<<<<<<< HEAD
     static final int DO_DAI_MAT_KHAU_TOI_THIEU = 6;
 
     private final KhachThueRepository khachThueRepository;
@@ -41,15 +31,11 @@ public class KhachThueService {
     private final QuyenSoHuuService quyenSoHuuService;
     private final CloudinaryService cloudinaryService;
     private final ThongBaoService thongBaoService;
-=======
-    private final KhachThueRepository khachThueRepository;
->>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
 
     public List<KhachThue> dsCuaChuTro(Long chuTroId) {
         return khachThueRepository.findByChuTroId(chuTroId);
     }
 
-<<<<<<< HEAD
     public KhachThue lay(Long id, Long chuTroId) {
         KhachThue khach = khachThueRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -57,13 +43,10 @@ public class KhachThueService {
         return khach;
     }
 
-=======
->>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
     public KhachThue layTheoTaiKhoan(Long userId) {
         return khachThueRepository.findByTaiKhoanId(userId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tài khoản chưa gắn hồ sơ khách thuê"));
     }
-<<<<<<< HEAD
 
     /** Chủ trọ thêm / sửa hồ sơ khách. BR-KT1: sửa xong khách phải xác nhận lại. BR-KT4: CCCD không trùng. */
     @Transactional
@@ -197,6 +180,4 @@ public class KhachThueService {
         thongBaoService.gui(admin, khach.getChuTro(), tieuDe, noiDung);
         return khach;
     }
-=======
->>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
 }

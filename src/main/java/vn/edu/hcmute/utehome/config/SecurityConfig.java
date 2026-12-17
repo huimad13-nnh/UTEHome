@@ -16,18 +16,12 @@ public class SecurityConfig {
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(a -> a
                         .requestMatchers("/", "/error", "/css/**", "/js/**", "/img/**").permitAll()
-<<<<<<< HEAD
                         .requestMatchers("/chat", "/chat/**", "/ws/**").permitAll() // chat khách vãng lai
-=======
->>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/chu-tro/**").hasRole("CHU_TRO")
                         .requestMatchers("/khach-thue/**").hasRole("KHACH_THUE")
                         .anyRequest().authenticated())
-<<<<<<< HEAD
                 .csrf(c -> c.ignoringRequestMatchers("/ws/**")) // SockJS xhr fallback; client không gửi tin qua WS
-=======
->>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
                 .formLogin(Customizer.withDefaults())
                 .logout(l -> l.logoutSuccessUrl("/"));
         return http.build();

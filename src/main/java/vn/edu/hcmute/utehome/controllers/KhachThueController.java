@@ -6,26 +6,17 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-<<<<<<< HEAD
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import lombok.RequiredArgsConstructor;
 import vn.edu.hcmute.utehome.entity.LoaiYeuCau;
-=======
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
-import lombok.RequiredArgsConstructor;
->>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
 import vn.edu.hcmute.utehome.security.NguoiDung;
 import vn.edu.hcmute.utehome.services.ChiSoService;
 import vn.edu.hcmute.utehome.services.HoaDonService;
 import vn.edu.hcmute.utehome.services.HopDongService;
-<<<<<<< HEAD
 import vn.edu.hcmute.utehome.services.KhachThueService;
 import vn.edu.hcmute.utehome.services.YeuCauService;
-=======
->>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
 
 /** Trang của khách thuê: hợp đồng, hóa đơn, nhập chỉ số. Chỉ thấy dữ liệu của mình (BR-Q2). */
 @Controller
@@ -35,7 +26,6 @@ public class KhachThueController {
     private final HopDongService hopDongService;
     private final HoaDonService hoaDonService;
     private final ChiSoService chiSoService;
-<<<<<<< HEAD
     private final KhachThueService khachThueService;
     private final YeuCauService yeuCauService;
 
@@ -78,8 +68,6 @@ public class KhachThueController {
         }
         return "redirect:/khach-thue/thong-tin";
     }
-=======
->>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
 
     @GetMapping("/hop-dong")
     public String dsHopDong(@AuthenticationPrincipal NguoiDung nd, Model model) {

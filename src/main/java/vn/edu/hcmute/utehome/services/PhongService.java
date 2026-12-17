@@ -51,7 +51,6 @@ public class PhongService {
         return phongRepository.findByNhaTroChuTroId(chuTroId);
     }
 
-<<<<<<< HEAD
     /** Phòng của một nhà trọ (kiểm tra nhà trọ thuộc chủ trọ). */
     public List<Phong> dsCuaNhaTro(Long nhaTroId, Long chuTroId) {
         NhaTro nhaTro = nhaTroRepository.findById(nhaTroId)
@@ -60,8 +59,6 @@ public class PhongService {
         return phongRepository.findByNhaTroId(nhaTroId);
     }
 
-=======
->>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
     public List<Phong> dsConTrongCuaChuTro(Long chuTroId) {
         return phongRepository.findByNhaTroChuTroIdAndTrangThai(chuTroId, TrangThaiPhong.CON_TRONG);
     }
@@ -82,11 +79,7 @@ public class PhongService {
         return phong;
     }
 
-<<<<<<< HEAD
     /** Thêm mới (form.id == null) hoặc cập nhật phòng. BR-PH2, BR-PH5. */
-=======
-    /** Thêm mới (form.id == null) hoặc cập nhật phòng. BR-PH2: DA_THUE chỉ do hợp đồng đổi. */
->>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
     @Transactional
     public Phong luu(Phong form, Long nhaTroId, Long chuTroId) {
         NhaTro nhaTro = nhaTroRepository.findById(nhaTroId)
@@ -100,7 +93,6 @@ public class PhongService {
         if (phong.getTrangThai() != TrangThaiPhong.DA_THUE && trangThaiMoi == TrangThaiPhong.DA_THUE) {
             throw new IllegalStateException("Phòng chỉ chuyển sang Đã thuê khi hợp đồng có hiệu lực");
         }
-<<<<<<< HEAD
         if (phong.getId() != null) {
             // BR-PH5: phòng đang có hợp đồng giữ chỗ không đổi loại, không giảm số giường dưới số người đang ở
             long dangGiuCho = hopDongRepository.countByPhongIdAndTrangThaiIn(phong.getId(), HopDongService.DANG_GIU_CHO);
@@ -112,9 +104,6 @@ public class PhongService {
             }
         }
         phong.setSoPhong(form.getSoPhong().trim());
-=======
-        phong.setSoPhong(form.getSoPhong());
->>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
         phong.setLoaiPhong(form.getLoaiPhong());
         phong.setGiaThue(form.getGiaThue());
         phong.setDienTich(form.getDienTich());

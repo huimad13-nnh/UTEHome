@@ -35,7 +35,6 @@ class NghiepVuTest {
     HopDongRepository hopDongRepo = mock(HopDongRepository.class);
     HoaDonRepository hoaDonRepo = mock(HoaDonRepository.class);
     ChiSoDienNuocRepository chiSoRepo = mock(ChiSoDienNuocRepository.class);
-<<<<<<< HEAD
     PhongAnhRepository phongAnhRepo = mock(PhongAnhRepository.class);
     UserRepository userRepo = mock(UserRepository.class);
     CloudinaryService cloudinary = mock(CloudinaryService.class);
@@ -55,11 +54,6 @@ class NghiepVuTest {
     SimpMessagingTemplate messaging = mock(SimpMessagingTemplate.class);
     ChatService chatService = new ChatService(cuocRepo, tinNhanRepo, userRepo, messaging);
     TaiKhoanService taiKhoanService = new TaiKhoanService(userRepo, encoder);
-=======
-
-    QuyenSoHuuService quyen = new QuyenSoHuuService();
-    PhongService phongService = new PhongService(phongRepo, nhaTroRepo, quyen);
->>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
     HopDongService hopDongService = new HopDongService(hopDongRepo, khachRepo, hoaDonRepo, phongService, quyen);
     ChiSoService chiSoService = new ChiSoService(chiSoRepo, hopDongService);
     HoaDonService hoaDonService = new HoaDonService(hoaDonRepo, hopDongRepo, hopDongService, chiSoService, quyen);
@@ -343,7 +337,6 @@ class NghiepVuTest {
         hoaDonService.thanhToan(40L, 1L, new BigDecimal("1560000"));
         assertThat(hoaDon.getTrangThai()).isEqualTo(TrangThaiHoaDon.DA_THANH_TOAN);
     }
-<<<<<<< HEAD
 
     // ---------- Nhà trọ, phòng, khách thuê ----------
 
@@ -514,6 +507,4 @@ class NghiepVuTest {
         assertThat(dto.tuAdmin()).isFalse();
         verify(messaging).convertAndSend(eq("/topic/chat/tok"), any(Object.class));
     }
-=======
->>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
 }
