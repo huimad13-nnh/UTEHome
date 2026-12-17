@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Chat</title></head>
+<body>
+<div layout:fragment="content" style="max-width:700px">
+    <a th:href="@{/admin/chat}">&larr; Danh sách</a>
+    <h4 class="mt-2" th:text="${cuoc.tenKhach + (cuoc.soDienThoai != null ? ' – ' + cuoc.soDienThoai : '')}"></h4>
+    <a th:if="${cuoc.soDienThoai}" th:href="${'https://zalo.me/' + cuoc.soDienThoai}" target="_blank" class="small">Mở Zalo</a>
+    <div id="khung-chat" data-admin="true" class="border rounded p-3 my-2 bg-white" style="height:420px;overflow-y:auto">
+        <div th:each="t : ${dsTinNhan}" class="d-flex mb-2" th:attr="data-id=${t.id}"
+                 th:classappend="${t.tuAdmin == true} ? 'justify-content-end' : 'justify-content-start'">
+                <div class="p-2 rounded" style="max-width:75%"
+                     th:classappend="${t.tuAdmin == true} ? 'bg-primary text-white' : 'bg-light border'">
+                    <div style="white-space:pre-line" th:text="${t.noiDung}"></div>
+                    <small class="opacity-75" th:text="${t.nguoiGui + ' · ' + t.thoiGian}"></small>
+                </div>
+            </div>
+    </div>
+    <div id="loi-chat" class="text-danger small mb-1"></div>
+    <form id="form-chat" class="d-flex gap-2">
+        <input name="noiDung" class="form-control" placeholder="Trả lời..." maxlength="2000" autocomplete="off">
+        <button class="btn btn-primary">Gửi</button>
+    </form>
+    <th:block th:replace="~{chat/script :: chat(${topic}, @{/admin/chat/{id}/gui(id=${cuoc.id})})}"></th:block>
+</div>
+</body>
+</html>

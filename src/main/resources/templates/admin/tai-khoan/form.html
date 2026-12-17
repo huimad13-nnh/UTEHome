@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Tài khoản</title></head>
+<body>
+<div layout:fragment="content">
+    <h3 th:text="${form.id == null} ? 'Thêm tài khoản' : 'Sửa tài khoản ' + ${form.username}"></h3>
+    <p class="text-muted small">Tài khoản khách thuê do chủ trọ tạo từ hồ sơ khách. Vai trò không đổi được sau khi tạo.</p>
+    <form th:action="@{/admin/tai-khoan}" th:object="${form}" method="post" class="row g-3" style="max-width:700px">
+        <input type="hidden" th:field="*{id}">
+        <div class="col-md-6">
+            <label class="form-label">Tên đăng nhập</label>
+            <input type="text" th:field="*{username}" class="form-control" th:errorclass="is-invalid" th:readonly="*{id != null}" required>
+            <div class="invalid-feedback" th:errors="*{username}"></div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Vai trò</label>
+            <select th:if="*{id == null}" th:field="*{vaiTro}" class="form-select">
+                <option th:each="v : ${dsVaiTro}" th:value="${v}" th:text="${v}"></option>
+            </select>
+            <th:block th:if="*{id != null}">
+                <input type="hidden" th:field="*{vaiTro}">
+                <input type="text" class="form-control" th:value="*{vaiTro}" disabled>
+            </th:block>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Họ tên</label>
+            <input type="text" th:field="*{hoTen}" class="form-control" th:errorclass="is-invalid" required>
+            <div class="invalid-feedback" th:errors="*{hoTen}"></div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Số điện thoại (dùng cho nút Zalo của chủ trọ)</label>
+            <input type="tel" th:field="*{soDienThoai}" class="form-control" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{soDienThoai}"></div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Email</label>
+            <input type="email" th:field="*{email}" class="form-control" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{email}"></div>
+        </div>
+        <div class="col-md-6" th:if="*{id == null}">
+            <label class="form-label">Mật khẩu (≥ 6 ký tự)</label>
+            <input type="text" th:field="*{matKhau}" class="form-control" minlength="6" required>
+        </div>
+        <div class="col-12 d-flex gap-2">
+            <button class="btn btn-primary">Lưu</button>
+            <a class="btn btn-outline-secondary" th:href="@{/admin/tai-khoan}">Quay lại</a>
+        </div>
+    </form>
+
+    <form th:if="${form.id != null}" th:action="@{/admin/tai-khoan/{id}/mat-khau(id=${form.id})}" method="post"
+          class="d-flex gap-2 mt-5" style="max-width:500px">
+        <input type="text" name="matKhau" class="form-control" placeholder="Mật khẩu mới (≥ 6 ký tự)" minlength="6" required>
+        <button class="btn btn-outline-danger text-nowrap">Đặt lại mật khẩu</button>
+    </form>
+</div>
+</body>
+</html>

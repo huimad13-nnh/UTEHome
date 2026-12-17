@@ -1,0 +1,61 @@
+<!-- Dùng chung cho trang chat khách và admin: th:replace="~{chat/script :: chat(${topic}, @{/duong-dan-gui})}" -->
+<th:block th:fragment="chat(topic, urlGui)">
+<script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7/bundles/stomp.umd.min.js"></script>
+<script th:inline="javascript">
+(() => {
+    const topic = /*[[${topic}]]*/ '';
+    const urlGui = /*[[${urlGui}]]*/ '';
+    const urlWs = /*[[@{/ws}]]*/ '/ws';
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+    const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+    const khung = document.getElementById('khung-chat');
+    const loi = document.getElementById('loi-chat');
+    const toiLaAdmin = khung.dataset.admin === 'true';
+    const daHien = new Set([...khung.querySelectorAll('[data-id]')].map(e => Number(e.dataset.id)));
+
+    function hien(t) {
+        if (daHien.has(t.id)) return;
+        daHien.add(t.id);
+        const cuaToi = t.tuAdmin === toiLaAdmin;
+        const dong = document.createElement('div');
+        dong.className = 'd-flex mb-2 ' + (cuaToi ? 'justify-content-end' : 'justify-content-start');
+        dong.dataset.id = t.id;
+        const o = document.createElement('div');
+        o.className = 'p-2 rounded ' + (cuaToi ? 'bg-primary text-white' : 'bg-light border');
+        o.style.maxWidth = '75%';
+        const nd = document.createElement('div');
+        nd.style.whiteSpace = 'pre-line';
+        nd.textContent = t.noiDung; // textContent: chống XSS
+        const tg = document.createElement('small');
+        tg.className = 'opacity-75';
+        tg.textContent = t.nguoiGui + ' · ' + t.thoiGian;
+        o.append(nd, tg);
+        dong.append(o);
+        khung.append(dong);
+        khung.scrollTop = khung.scrollHeight;
+    }
+
+    const client = new StompJs.Client({ webSocketFactory: () => new SockJS(urlWs), reconnectDelay: 3000 });
+    client.onConnect = () => client.subscribe(topic, m => hien(JSON.parse(m.body)));
+    client.activate();
+
+    document.getElementById('form-chat').addEventListener('submit', async e => {
+        e.preventDefault();
+        const o = e.target.noiDung;
+        if (!o.value.trim()) return;
+        loi.textContent = '';
+        const res = await fetch(urlGui, {
+            method: 'POST',
+            headers: { [csrfHeader]: csrfToken, 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ noiDung: o.value })
+        });
+        const data = await res.json().catch(() => ({ loi: 'Gửi thất bại' }));
+        if (!res.ok) { loi.textContent = data.loi || 'Gửi thất bại'; return; }
+        hien(data);
+        o.value = '';
+    });
+    khung.scrollTop = khung.scrollHeight;
+})();
+</script>
+</th:block>
