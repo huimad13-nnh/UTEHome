@@ -5,8 +5,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+<<<<<<< HEAD
     <meta name="_csrf" th:if="${_csrf}" th:content="${_csrf.token}">
     <meta name="_csrf_header" th:if="${_csrf}" th:content="${_csrf.headerName}">
+=======
+>>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
     <title layout:title-pattern="$CONTENT_TITLE - UTEHome">UTEHome</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
@@ -15,6 +18,7 @@
     <div class="container">
         <a class="navbar-brand" th:href="@{/}">UTEHome</a>
         <ul class="navbar-nav me-auto" sec:authorize="hasRole('CHU_TRO')">
+<<<<<<< HEAD
             <li class="nav-item"><a class="nav-link" th:href="@{/chu-tro/nha-tro}">Nhà trọ</a></li>
             <li class="nav-item"><a class="nav-link" th:href="@{/chu-tro/phong}">Phòng</a></li>
             <li class="nav-item"><a class="nav-link" th:href="@{/chu-tro/khach-thue}">Khách thuê</a></li>
@@ -23,10 +27,16 @@
             <li class="nav-item"><a class="nav-link" th:href="@{/chu-tro/yeu-cau}">Yêu cầu
                 <span th:if="${soYeuCauChoDuyet > 0}" class="badge bg-warning text-dark" th:text="${soYeuCauChoDuyet}"></span></a></li>
             <li class="nav-item"><a class="nav-link" th:href="@{/chu-tro/thong-bao}">Gửi thông báo</a></li>
+=======
+            <li class="nav-item"><a class="nav-link" th:href="@{/chu-tro/phong}">Phòng</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/chu-tro/hop-dong}">Hợp đồng</a></li>
+            <li class="nav-item"><a class="nav-link" th:href="@{/chu-tro/hoa-don}">Hóa đơn</a></li>
+>>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
         </ul>
         <ul class="navbar-nav me-auto" sec:authorize="hasRole('KHACH_THUE')">
             <li class="nav-item"><a class="nav-link" th:href="@{/khach-thue/hop-dong}">Hợp đồng của tôi</a></li>
             <li class="nav-item"><a class="nav-link" th:href="@{/khach-thue/hoa-don}">Hóa đơn của tôi</a></li>
+<<<<<<< HEAD
             <li class="nav-item"><a class="nav-link" th:href="@{/khach-thue/thong-tin}">Thông tin cá nhân</a></li>
         </ul>
         <ul class="navbar-nav me-auto" sec:authorize="hasRole('ADMIN')">
@@ -37,11 +47,18 @@
         <div class="ms-auto d-flex align-items-center gap-2">
             <a sec:authorize="isAuthenticated()" class="btn btn-sm btn-outline-light" th:href="@{/thong-bao}">Thông báo
                 <span th:if="${soThongBaoChuaDoc > 0}" class="badge bg-danger" th:text="${soThongBaoChuaDoc}"></span></a>
+=======
+        </ul>
+        <div class="ms-auto d-flex align-items-center gap-2">
+>>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
             <span class="text-white" sec:authorize="isAuthenticated()" sec:authentication="principal.hoTen"></span>
             <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
                 <button class="btn btn-sm btn-light">Đăng xuất</button>
             </form>
+<<<<<<< HEAD
             <a sec:authorize="!isAuthenticated()" class="btn btn-sm btn-outline-light" th:href="@{/chat}">Chat tư vấn</a>
+=======
+>>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
             <a sec:authorize="!isAuthenticated()" class="btn btn-sm btn-light" th:href="@{/login}">Đăng nhập</a>
         </div>
     </div>

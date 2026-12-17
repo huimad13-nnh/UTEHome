@@ -37,8 +37,11 @@ public interface PhongRepository extends JpaRepository<Phong, Long> {
             order by n.tinhThanh, n.phuongXa, n.ten, p.soPhong
             """)
     List<Phong> dsCongKhai(@Param("tinhThanh") String tinhThanh, @Param("phuongXa") String phuongXa);
+<<<<<<< HEAD
 
     boolean existsByNhaTroId(Long nhaTroId);
+=======
+>>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
 
     long countByNhaTroChuTroIdAndTrangThai(Long chuTroId, TrangThaiPhong trangThai);
 }

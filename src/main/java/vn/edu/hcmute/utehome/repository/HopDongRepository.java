@@ -20,11 +20,14 @@ public interface HopDongRepository extends JpaRepository<HopDong, Long> {
 
     List<HopDong> findByPhongIdAndTrangThai(Long phongId, TrangThaiHopDong trangThai);
 
+<<<<<<< HEAD
     /** Phòng / khách đã từng có hợp đồng thì không xóa được (giữ lịch sử). */
     boolean existsByPhongId(Long phongId);
 
     boolean existsByKhachThueId(Long khachThueId);
 
+=======
+>>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
     /** Đếm hợp đồng đang giữ chỗ của phòng (BR-HD1). */
     long countByPhongIdAndTrangThaiIn(Long phongId, Collection<TrangThaiHopDong> dsTrangThai);
 

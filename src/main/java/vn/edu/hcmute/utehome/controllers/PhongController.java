@@ -1,5 +1,6 @@
 package vn.edu.hcmute.utehome.controllers;
 
+<<<<<<< HEAD
 import java.util.List;
 
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -17,12 +18,23 @@ import vn.edu.hcmute.utehome.entity.Phong;
 import vn.edu.hcmute.utehome.entity.TrangThaiPhong;
 import vn.edu.hcmute.utehome.security.NguoiDung;
 import vn.edu.hcmute.utehome.services.NhaTroService;
+=======
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+import lombok.RequiredArgsConstructor;
+import vn.edu.hcmute.utehome.security.NguoiDung;
+>>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
 import vn.edu.hcmute.utehome.services.PhongService;
 
 @Controller
 @RequestMapping("/chu-tro/phong")
 @RequiredArgsConstructor
 public class PhongController {
+<<<<<<< HEAD
     private final PhongService phongService;
     private final NhaTroService nhaTroService;
 
@@ -107,4 +119,14 @@ public class PhongController {
         model.addAttribute("dsTrangThai", List.of(TrangThaiPhong.CON_TRONG, TrangThaiPhong.DANG_SUA));
         return "chu-tro/phong/form";
     }
+=======
+
+    private final PhongService phongService;
+
+    @GetMapping
+    public String ds(@AuthenticationPrincipal NguoiDung nd, Model model) {
+        model.addAttribute("dsPhong", phongService.dsCuaChuTro(nd.getId()));
+        return "chu-tro/phong/list";
+    }
+>>>>>>> f4203a5c99135162978d682980ab9e89fac94bf5
 }
