@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Nhà trọ</title></head>
+<body>
+<div layout:fragment="content">
+    <h3 th:text="${nhaTro.id == null} ? 'Thêm nhà trọ' : 'Sửa nhà trọ'"></h3>
+    <form th:action="@{/chu-tro/nha-tro}" th:object="${nhaTro}" method="post" class="row g-3" style="max-width:700px">
+        <input type="hidden" th:field="*{id}">
+        <div class="col-12">
+            <label class="form-label">Tên nhà trọ</label>
+            <input type="text" th:field="*{ten}" class="form-control" th:errorclass="is-invalid" required>
+            <div class="invalid-feedback" th:errors="*{ten}"></div>
+        </div>
+        <div class="col-12">
+            <label class="form-label">Số nhà, tên đường</label>
+            <input type="text" th:field="*{diaChi}" class="form-control" th:errorclass="is-invalid" required placeholder="VD: 1 Võ Văn Ngân">
+            <div class="invalid-feedback" th:errors="*{diaChi}"></div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Phường / xã / đặc khu</label>
+            <input type="text" th:field="*{phuongXa}" class="form-control" th:errorclass="is-invalid" required placeholder="VD: Phường Thủ Đức">
+            <div class="invalid-feedback" th:errors="*{phuongXa}"></div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Tỉnh / thành phố</label>
+            <select th:field="*{tinhThanh}" class="form-select" required>
+                <option th:each="t : ${dsTinhThanh}" th:value="${t}" th:text="${t}"></option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Ngày chốt chỉ số điện nước hằng tháng (1–28)</label>
+            <input type="number" min="1" max="28" th:field="*{ngayChotChiSo}" class="form-control" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{ngayChotChiSo}"></div>
+        </div>
+        <div class="col-12">
+            <label class="form-label">Mô tả</label>
+            <textarea th:field="*{moTa}" rows="2" class="form-control"></textarea>
+        </div>
+        <div class="col-12">
+            <label class="form-label">Quy định chung (áp dụng cho mọi phòng)</label>
+            <textarea th:field="*{quyDinh}" rows="2" class="form-control"></textarea>
+        </div>
+        <div class="col-12 d-flex gap-2">
+            <button class="btn btn-primary">Lưu</button>
+            <a class="btn btn-outline-secondary" th:href="@{/chu-tro/nha-tro}">Quay lại</a>
+        </div>
+    </form>
+</div>
+</body>
+</html>

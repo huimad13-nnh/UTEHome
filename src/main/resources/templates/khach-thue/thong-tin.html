@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Thông tin cá nhân</title></head>
+<body>
+<div layout:fragment="content">
+    <h3>Thông tin cá nhân</h3>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-body">
+                    <table class="table table-sm mb-3">
+                        <tr><th style="width:35%">Họ tên</th><td th:text="${khach.hoTen}"></td></tr>
+                        <tr><th>Giới tính</th><td th:text="${khach.gioiTinh.name() == 'NAM'} ? 'Nam' : 'Nữ'"></td></tr>
+                        <tr><th>CCCD</th><td th:text="${khach.cccd}"></td></tr>
+                        <tr><th>Số điện thoại</th><td th:text="${khach.soDienThoai}"></td></tr>
+                        <tr><th>Gmail</th><td th:text="${khach.gmail}"></td></tr>
+                        <tr><th>MSSV</th><td th:text="${khach.mssv}"></td></tr>
+                        <tr><th>Thường trú</th><td th:text="${khach.thuongTru}"></td></tr>
+                        <tr><th>Tạm trú</th><td th:text="${khach.tamTru}"></td></tr>
+                    </table>
+                    <div th:if="${khach.daXacNhanThongTin}" class="text-success">✔ Bạn đã xác nhận thông tin này</div>
+                    <form th:unless="${khach.daXacNhanThongTin}" th:action="@{/khach-thue/thong-tin/xac-nhan}" method="post">
+                        <button class="btn btn-success">Thông tin đúng, tôi xác nhận</button>
+                    </form>
+                    <small class="text-muted d-block mt-2">Thông tin sai? Gửi yêu cầu "Sửa thông tin" bên dưới, chủ trọ sẽ cập nhật.</small>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5>Diện ưu tiên</h5>
+                    <p th:if="${khach.dienUuTien}" class="mb-2">
+                        <span th:text="${khach.dienUuTien}"></span>
+                        <span class="badge"
+                              th:classappend="${khach.trangThaiUuTien.name() == 'DA_DUYET'} ? 'bg-success' : (${khach.trangThaiUuTien.name() == 'TU_CHOI'} ? 'bg-danger' : 'bg-warning text-dark')"
+                              th:text="${khach.trangThaiUuTien}"></span>
+                        <a th:if="${khach.anhMinhChungUrl}" th:href="${khach.anhMinhChungUrl}" target="_blank" class="ms-2">Minh chứng</a>
+                    </p>
+                    <form th:if="${khach.trangThaiUuTien.name() != 'CHO_DUYET'}" th:action="@{/khach-thue/uu-tien}"
+                          method="post" enctype="multipart/form-data" class="d-flex flex-column gap-2">
+                        <input type="text" name="dienUuTien" class="form-control" placeholder="VD: con thương binh, hộ nghèo" required>
+                        <input type="file" name="minhChung" accept="image/*" class="form-control" required>
+                        <button class="btn btn-outline-primary">Gửi admin duyệt</button>
+                    </form>
+                    <small class="text-muted">Được duyệt thì chủ trọ mới áp dụng giảm giá trên hóa đơn.</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-body">
+                    <h5>Gửi yêu cầu cho chủ trọ</h5>
+                    <form th:action="@{/khach-thue/yeu-cau}" method="post" class="d-flex flex-column gap-2">
+                        <select name="loai" class="form-select" required>
+                            <option th:each="l : ${dsLoaiYeuCau}" th:value="${l}"
+                                    th:text="${l.name() == 'SUA_THONG_TIN'} ? 'Sửa thông tin cá nhân' : (${l.name() == 'SUA_CHUA'} ? 'Sửa chữa phòng' : 'Khác')"></option>
+                        </select>
+                        <textarea name="noiDung" rows="3" class="form-control" placeholder="Nội dung yêu cầu" required></textarea>
+                        <button class="btn btn-primary">Gửi</button>
+                    </form>
+                </div>
+            </div>
+            <h5 class="mt-4">Yêu cầu đã gửi</h5>
+            <ul class="list-group">
+                <li class="list-group-item" th:each="yc : ${dsYeuCau}">
+                    <div class="d-flex justify-content-between">
+                        <strong th:text="${yc.loai}"></strong>
+                        <span class="badge"
+                              th:classappend="${yc.trangThai.name() == 'DA_DUYET'} ? 'bg-success' : (${yc.trangThai.name() == 'TU_CHOI'} ? 'bg-danger' : 'bg-warning text-dark')"
+                              th:text="${yc.trangThai}"></span>
+                    </div>
+                    <div th:text="${yc.noiDung}"></div>
+                    <small class="text-muted" th:text="${#temporals.format(yc.thoiGian, 'dd/MM/yyyy HH:mm')}"></small>
+                    <div th:if="${yc.phanHoi}" class="small fst-italic" th:text="${'Phản hồi: ' + yc.phanHoi}"></div>
+                </li>
+                <li class="list-group-item text-muted" th:if="${dsYeuCau.isEmpty()}">Chưa có yêu cầu</li>
+            </ul>
+        </div>
+    </div>
+</div>
+</body>
+</html>

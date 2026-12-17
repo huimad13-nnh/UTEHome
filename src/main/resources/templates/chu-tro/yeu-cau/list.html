@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Yêu cầu</title></head>
+<body>
+<div layout:fragment="content">
+    <h3>Yêu cầu từ khách thuê</h3>
+    <table class="table align-middle">
+        <thead><tr><th>Thời gian</th><th>Khách</th><th>Loại</th><th>Nội dung</th><th>Trạng thái</th><th style="width:30%"></th></tr></thead>
+        <tbody>
+        <tr th:each="yc : ${dsYeuCau}">
+            <td th:text="${#temporals.format(yc.thoiGian, 'dd/MM HH:mm')}"></td>
+            <td><a th:href="@{/chu-tro/khach-thue/{id}/sua(id=${yc.khachThue.id})}" th:text="${yc.khachThue.hoTen}"></a></td>
+            <td th:text="${yc.loai}"></td>
+            <td th:text="${yc.noiDung}" style="white-space:pre-line"></td>
+            <td>
+                <span class="badge"
+                      th:classappend="${yc.trangThai.name() == 'DA_DUYET'} ? 'bg-success' : (${yc.trangThai.name() == 'TU_CHOI'} ? 'bg-danger' : 'bg-warning text-dark')"
+                      th:text="${yc.trangThai}"></span>
+                <div th:if="${yc.phanHoi}" class="small fst-italic" th:text="${yc.phanHoi}"></div>
+            </td>
+            <td>
+                <form th:if="${yc.trangThai.name() == 'CHO_DUYET'}" th:action="@{/chu-tro/yeu-cau/{id}/xu-ly(id=${yc.id})}"
+                      method="post" class="d-flex flex-column gap-1">
+                    <input type="text" name="phanHoi" class="form-control form-control-sm" placeholder="Phản hồi (bắt buộc khi từ chối)">
+                    <div class="d-flex gap-1">
+                        <button name="duyet" value="true" class="btn btn-sm btn-success">Duyệt</button>
+                        <button name="duyet" value="false" class="btn btn-sm btn-outline-danger">Từ chối</button>
+                    </div>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${dsYeuCau.isEmpty()}" class="text-muted">Chưa có yêu cầu</p>
+</div>
+</body>
+</html>

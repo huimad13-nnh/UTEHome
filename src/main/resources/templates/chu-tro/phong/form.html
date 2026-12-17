@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Phòng</title></head>
+<body>
+<div layout:fragment="content">
+    <h3 th:text="${phong.id == null} ? 'Thêm phòng' : 'Sửa phòng ' + ${phong.soPhong}"></h3>
+    <p th:if="${dsNhaTro.isEmpty()}" class="alert alert-warning">
+        Chưa có nhà trọ. <a th:href="@{/chu-tro/nha-tro/moi}">Thêm nhà trọ</a> trước.
+    </p>
+    <form th:action="@{/chu-tro/phong}" th:object="${phong}" method="post" class="row g-3" style="max-width:700px">
+        <input type="hidden" th:field="*{id}">
+        <div class="col-md-6">
+            <label class="form-label">Nhà trọ</label>
+            <select name="nhaTroId" class="form-select" required>
+                <option th:each="n : ${dsNhaTro}" th:value="${n.id}" th:text="${n.ten}" th:selected="${n.id == nhaTroId}"></option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Số phòng</label>
+            <input type="text" th:field="*{soPhong}" class="form-control" th:errorclass="is-invalid" required>
+            <div class="invalid-feedback" th:errors="*{soPhong}"></div>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Loại phòng</label>
+            <select th:field="*{loaiPhong}" class="form-select">
+                <option th:each="l : ${dsLoaiPhong}" th:value="${l}" th:text="${l.ten + (l.theoGiuong ? ' (thuê theo giường)' : '')}"></option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Giá thuê / tháng (KTX: giá 1 giường)</label>
+            <input type="number" min="1" th:field="*{giaThue}" class="form-control" th:errorclass="is-invalid" required>
+            <div class="invalid-feedback" th:errors="*{giaThue}"></div>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Diện tích (m²)</label>
+            <input type="number" step="0.1" min="0.1" th:field="*{dienTich}" class="form-control" th:errorclass="is-invalid">
+            <div class="invalid-feedback" th:errors="*{dienTich}"></div>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Số người tối đa (KTX: số giường)</label>
+            <input type="number" min="1" th:field="*{soNguoiToiDa}" class="form-control" th:errorclass="is-invalid" required>
+            <div class="invalid-feedback" th:errors="*{soNguoiToiDa}"></div>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">Trạng thái</label>
+            <select th:if="${phong.trangThai?.name() != 'DA_THUE'}" th:field="*{trangThai}" class="form-select">
+                <option th:each="t : ${dsTrangThai}" th:value="${t}" th:text="${t.name() == 'CON_TRONG' ? 'Còn trống' : 'Đang sửa'}"></option>
+            </select>
+            <th:block th:if="${phong.trangThai?.name() == 'DA_THUE'}">
+                <input type="hidden" th:field="*{trangThai}">
+                <input type="text" class="form-control" value="Đã thuê (đổi qua hợp đồng)" disabled>
+            </th:block>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Có thể vào từ ngày (tùy chọn)</label>
+            <input type="date" th:field="*{ngayCoTheVao}" class="form-control">
+        </div>
+        <div class="col-12">
+            <label class="form-label">Quy định riêng của phòng (bỏ trống = dùng quy định nhà trọ)</label>
+            <textarea th:field="*{quyDinh}" rows="2" class="form-control"></textarea>
+        </div>
+        <div class="col-12">
+            <label class="form-label">Thông tin khác</label>
+            <textarea th:field="*{thongTinKhac}" rows="2" class="form-control" placeholder="VD: có máy lạnh, gác lửng, ban công"></textarea>
+        </div>
+        <div class="col-12 d-flex gap-2">
+            <button class="btn btn-primary" th:disabled="${dsNhaTro.isEmpty()}">Lưu</button>
+            <a class="btn btn-outline-secondary" th:href="@{/chu-tro/phong}">Quay lại</a>
+        </div>
+    </form>
+
+    <!-- Ảnh: chỉ khi phòng đã lưu -->
+    <div th:if="${phong.id != null}" class="mt-5" style="max-width:700px">
+        <h5 th:text="'Ảnh phòng (' + ${phong.dsAnh.size()} + '/5)'"></h5>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <div th:each="a : ${phong.dsAnh}" class="position-relative">
+                <img th:src="${a.url}" style="width:160px;height:120px;object-fit:cover" class="rounded border" alt="Ảnh phòng">
+                <form th:action="@{/chu-tro/phong/{id}/anh/{anhId}/xoa(id=${phong.id},anhId=${a.id})}" method="post"
+                      class="position-absolute top-0 end-0">
+                    <button class="btn btn-sm btn-danger" title="Xóa ảnh">×</button>
+                </form>
+            </div>
+        </div>
+        <form th:if="${phong.dsAnh.size() < 5}" th:action="@{/chu-tro/phong/{id}/anh(id=${phong.id})}" method="post"
+              enctype="multipart/form-data" class="d-flex gap-2">
+            <input type="file" name="anh" accept="image/*" multiple class="form-control" required>
+            <button class="btn btn-outline-primary text-nowrap">Tải ảnh lên</button>
+        </form>
+        <small class="text-muted">Tối đa 5 ảnh, mỗi ảnh ≤ 5MB</small>
+    </div>
+</div>
+</body>
+</html>

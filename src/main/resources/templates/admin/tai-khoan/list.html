@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Tài khoản</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between mb-3">
+        <h3>Tài khoản</h3>
+        <a class="btn btn-primary" th:href="@{/admin/tai-khoan/moi}">Thêm tài khoản</a>
+    </div>
+    <form th:action="@{/admin/tai-khoan}" method="get" class="row g-2 mb-3" style="max-width:700px">
+        <div class="col-md-4">
+            <select name="vaiTro" class="form-select">
+                <option value="">Mọi vai trò</option>
+                <option th:each="v : ${dsVaiTro}" th:value="${v}" th:text="${v}" th:selected="${v == vaiTro}"></option>
+            </select>
+        </div>
+        <div class="col-md-6"><input type="text" name="q" th:value="${q}" class="form-control" placeholder="Tên đăng nhập, họ tên, SĐT"></div>
+        <div class="col-md-2"><button class="btn btn-outline-primary w-100">Tìm</button></div>
+    </form>
+    <table class="table align-middle">
+        <thead><tr><th>Tên đăng nhập</th><th>Họ tên</th><th>Vai trò</th><th>Email</th><th>SĐT</th><th>Trạng thái</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="u : ${dsTaiKhoan}" th:classappend="${!u.enabled} ? 'table-secondary'">
+            <td th:text="${u.username}"></td>
+            <td th:text="${u.hoTen}"></td>
+            <td th:text="${u.vaiTro}"></td>
+            <td th:text="${u.email}"></td>
+            <td th:text="${u.soDienThoai}"></td>
+            <td th:text="${u.enabled} ? 'Hoạt động' : 'Đã khóa'"></td>
+            <td class="d-flex gap-1">
+                <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/tai-khoan/{id}/sua(id=${u.id})}">Sửa</a>
+                <form th:action="@{/admin/tai-khoan/{id}/trang-thai(id=${u.id})}" method="post">
+                    <button class="btn btn-sm btn-outline-warning" th:text="${u.enabled} ? 'Khóa' : 'Mở khóa'"></button>
+                </form>
+                <form th:action="@{/admin/tai-khoan/{id}/xoa(id=${u.id})}" method="post" onsubmit="return confirm('Xóa tài khoản?')">
+                    <button class="btn btn-sm btn-outline-danger">Xóa</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

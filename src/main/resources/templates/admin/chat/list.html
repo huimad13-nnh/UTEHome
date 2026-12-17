@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Chat khách vãng lai</title></head>
+<body>
+<div layout:fragment="content">
+    <h3>Chat với khách vãng lai</h3>
+    <p class="text-muted small">Có tin mới sẽ hiện nhãn "mới" ở dòng tương ứng.</p>
+    <table class="table align-middle">
+        <thead><tr><th>Khách</th><th>SĐT</th><th>Bắt đầu</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="c : ${dsCuoc}" th:attr="data-cuoc=${c.id}">
+            <td><span th:text="${c.tenKhach}"></span> <span class="badge bg-danger d-none moi">mới</span></td>
+            <td th:text="${c.soDienThoai}"></td>
+            <td th:text="${#temporals.format(c.batDau, 'dd/MM/yyyy HH:mm')}"></td>
+            <td><a class="btn btn-sm btn-primary" th:href="@{/admin/chat/{id}(id=${c.id})}">Mở</a></td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${dsCuoc.isEmpty()}" class="text-muted">Chưa có cuộc trò chuyện</p>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7/bundles/stomp.umd.min.js"></script>
+    <script th:inline="javascript">
+        const client = new StompJs.Client({ webSocketFactory: () => new SockJS(/*[[@{/ws}]]*/ '/ws'), reconnectDelay: 3000 });
+        client.onConnect = () => client.subscribe('/user/queue/chat', m => {
+            const t = JSON.parse(m.body);
+            if (t.tuAdmin) return;
+            const dong = document.querySelector('tr[data-cuoc="' + t.cuocTroChuyenId + '"]');
+            if (dong) dong.querySelector('.moi').classList.remove('d-none');
+            else location.reload(); // cuộc trò chuyện mới
+        });
+        client.activate();
+    </script>
+</div>
+</body>
+</html>

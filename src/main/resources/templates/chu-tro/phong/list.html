@@ -4,25 +4,42 @@
 <head><title>Phòng của tôi</title></head>
 <body>
 <div layout:fragment="content">
-    <h3>Phòng của tôi</h3>
+    <div class="d-flex justify-content-between mb-3">
+        <h3>Phòng của tôi</h3>
+        <a class="btn btn-primary" th:href="@{/chu-tro/phong/moi(nhaTroId=${nhaTroId})}">Thêm phòng</a>
+    </div>
+    <form th:action="@{/chu-tro/phong}" method="get" class="mb-3" style="max-width:400px">
+        <select name="nhaTroId" class="form-select" onchange="this.form.submit()">
+            <option value="">Tất cả nhà trọ</option>
+            <option th:each="n : ${dsNhaTro}" th:value="${n.id}" th:text="${n.ten}" th:selected="${n.id == nhaTroId}"></option>
+        </select>
+    </form>
     <table class="table align-middle">
-        <thead><tr><th>ID</th><th>Phòng</th><th>Loại</th><th>Nhà trọ</th><th>Giá thuê</th><th>Sức chứa</th><th>Trạng thái</th><th></th></tr></thead>
+        <thead><tr><th>Phòng</th><th>Loại</th><th>Nhà trọ</th><th>Giá thuê</th><th>Sức chứa</th><th>Ảnh</th><th>Trạng thái</th><th></th></tr></thead>
         <tbody>
         <tr th:each="phong : ${dsPhong}">
-            <td th:text="${phong.id}"></td>
             <td th:text="${phong.soPhong}"></td>
             <td th:text="${phong.loaiPhong.ten}"></td>
             <td th:text="${phong.nhaTro.ten}"></td>
             <td th:text="${#numbers.formatDecimal(phong.giaThue, 0, 'POINT', 0, 'COMMA')} + ' đ'"></td>
             <td th:text="${phong.soNguoiToiDa} + (${phong.loaiPhong.theoGiuong} ? ' giường' : ' người')"></td>
+            <td th:text="${phong.dsAnh.size()} + '/5'"></td>
             <td><span class="badge"
                       th:classappend="${phong.trangThai.name() == 'CON_TRONG'} ? 'bg-success' : (${phong.trangThai.name() == 'DA_THUE'} ? 'bg-secondary' : 'bg-warning text-dark')"
                       th:text="${phong.trangThai}"></span></td>
-            <td><a th:if="${phong.trangThai.name() == 'CON_TRONG'}" class="btn btn-sm btn-primary"
-                   th:href="@{/chu-tro/hop-dong/moi(phongId=${phong.id})}">Lập hợp đồng</a></td>
+            <td class="d-flex gap-1">
+                <a th:if="${phong.trangThai.name() == 'CON_TRONG'}" class="btn btn-sm btn-primary"
+                   th:href="@{/chu-tro/hop-dong/moi(phongId=${phong.id})}">Lập HĐ</a>
+                <a class="btn btn-sm btn-outline-primary" th:href="@{/chu-tro/phong/{id}/sua(id=${phong.id})}">Sửa</a>
+                <form th:action="@{/chu-tro/phong/{id}/xoa(id=${phong.id})}" method="post"
+                      onsubmit="return confirm('Xóa phòng này?')">
+                    <button class="btn btn-sm btn-outline-danger">Xóa</button>
+                </form>
+            </td>
         </tr>
         </tbody>
     </table>
+    <p th:if="${dsPhong.isEmpty()}" class="text-muted">Chưa có phòng</p>
 </div>
 </body>
 </html>
