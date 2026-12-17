@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Nhà trọ</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="d-flex justify-content-between mb-3">
+        <h3>Nhà trọ của tôi</h3>
+        <a class="btn btn-primary" th:href="@{/chu-tro/nha-tro/moi}">Thêm nhà trọ</a>
+    </div>
+    <table class="table align-middle">
+        <thead><tr><th>Tên</th><th>Địa chỉ</th><th>Ngày chốt chỉ số</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="n : ${dsNhaTro}">
+            <td th:text="${n.ten}"></td>
+            <td th:text="${n.diaChiDayDu}"></td>
+            <td th:text="${'Ngày ' + n.ngayChotChiSo}"></td>
+            <td class="d-flex gap-1">
+                <a class="btn btn-sm btn-outline-secondary" th:href="@{/chu-tro/phong(nhaTroId=${n.id})}">Phòng</a>
+                <a class="btn btn-sm btn-outline-primary" th:href="@{/chu-tro/nha-tro/{id}/sua(id=${n.id})}">Sửa</a>
+                <form th:action="@{/chu-tro/nha-tro/{id}/xoa(id=${n.id})}" method="post"
+                      onsubmit="return confirm('Xóa nhà trọ này?')">
+                    <button class="btn btn-sm btn-outline-danger">Xóa</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <p th:if="${dsNhaTro.isEmpty()}" class="text-muted">Chưa có nhà trọ. Hãy thêm nhà trọ trước khi thêm phòng.</p>
+</div>
+</body>
+</html>

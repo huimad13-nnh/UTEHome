@@ -5,14 +5,19 @@ import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 import lombok.RequiredArgsConstructor;
 import vn.edu.hcmute.utehome.entity.NhaTro;
 import vn.edu.hcmute.utehome.entity.Phong;
+import vn.edu.hcmute.utehome.entity.PhongAnh;
 import vn.edu.hcmute.utehome.entity.TrangThaiPhong;
+import vn.edu.hcmute.utehome.repository.HopDongRepository;
 import vn.edu.hcmute.utehome.repository.NhaTroRepository;
+import vn.edu.hcmute.utehome.repository.PhongAnhRepository;
 import vn.edu.hcmute.utehome.repository.PhongRepository;
+import vn.edu.hcmute.utehome.services.CloudinaryService.KetQuaUpload;
 
 @Service
 @RequiredArgsConstructor
@@ -20,6 +25,9 @@ import vn.edu.hcmute.utehome.repository.PhongRepository;
 public class PhongService {
     private final PhongRepository phongRepository;
     private final NhaTroRepository nhaTroRepository;
+    private final PhongAnhRepository phongAnhRepository;
+    private final HopDongRepository hopDongRepository;
+    private final CloudinaryService cloudinaryService;
     private final QuyenSoHuuService quyenSoHuuService;
 
     /** Trang công khai: phòng còn trống hoặc có ngày có thể vào, lọc theo khu vực (rỗng = tất cả). */
@@ -43,6 +51,14 @@ public class PhongService {
         return phongRepository.findByNhaTroChuTroId(chuTroId);
     }
 
+    /** Phòng của một nhà trọ (kiểm tra nhà trọ thuộc chủ trọ). */
+    public List<Phong> dsCuaNhaTro(Long nhaTroId, Long chuTroId) {
+        NhaTro nhaTro = nhaTroRepository.findById(nhaTroId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        quyenSoHuuService.kiemTra(nhaTro.getChuTro(), chuTroId);
+        return phongRepository.findByNhaTroId(nhaTroId);
+    }
+
     public List<Phong> dsConTrongCuaChuTro(Long chuTroId) {
         return phongRepository.findByNhaTroChuTroIdAndTrangThai(chuTroId, TrangThaiPhong.CON_TRONG);
     }
@@ -63,7 +79,7 @@ public class PhongService {
         return phong;
     }
 
-    /** Thêm mới (form.id == null) hoặc cập nhật phòng. BR-PH2: DA_THUE chỉ do hợp đồng đổi. */
+    /** Thêm mới (form.id == null) hoặc cập nhật phòng. BR-PH2, BR-PH5. */
     @Transactional
     public Phong luu(Phong form, Long nhaTroId, Long chuTroId) {
         NhaTro nhaTro = nhaTroRepository.findById(nhaTroId)
@@ -77,7 +93,17 @@ public class PhongService {
         if (phong.getTrangThai() != TrangThaiPhong.DA_THUE && trangThaiMoi == TrangThaiPhong.DA_THUE) {
             throw new IllegalStateException("Phòng chỉ chuyển sang Đã thuê khi hợp đồng có hiệu lực");
         }
-        phong.setSoPhong(form.getSoPhong());
+        if (phong.getId() != null) {
+            // BR-PH5: phòng đang có hợp đồng giữ chỗ không đổi loại, không giảm số giường dưới số người đang ở
+            long dangGiuCho = hopDongRepository.countByPhongIdAndTrangThaiIn(phong.getId(), HopDongService.DANG_GIU_CHO);
+            if (dangGiuCho > 0 && phong.getLoaiPhong() != form.getLoaiPhong()) {
+                throw new IllegalStateException("Phòng đang có hợp đồng, không đổi được loại phòng");
+            }
+            if (dangGiuCho > form.getSoNguoiToiDa()) {
+                throw new IllegalStateException("Phòng đang có " + dangGiuCho + " hợp đồng, số người tối đa không được nhỏ hơn");
+            }
+        }
+        phong.setSoPhong(form.getSoPhong().trim());
         phong.setLoaiPhong(form.getLoaiPhong());
         phong.setGiaThue(form.getGiaThue());
         phong.setDienTich(form.getDienTich());
@@ -88,5 +114,52 @@ public class PhongService {
         phong.setTrangThai(trangThaiMoi);
         phong.setNhaTro(nhaTro);
         return phongRepository.save(phong);
+    }
+
+    /** BR-PH4: chỉ xóa phòng chưa từng có hợp đồng; xóa luôn ảnh trên Cloudinary. */
+    @Transactional
+    public void xoa(Long id, Long chuTroId) {
+        Phong phong = lay(id, chuTroId);
+        if (hopDongRepository.existsByPhongId(id)) {
+            throw new IllegalStateException("Phòng đã có hợp đồng, không xóa được (có thể đặt trạng thái Đang sửa)");
+        }
+        List<String> dsPublicId = phong.getDsAnh().stream().map(PhongAnh::getPublicId).toList();
+        phongRepository.delete(phong);
+        dsPublicId.forEach(cloudinaryService::xoa);
+    }
+
+    /** BR-PH1: mỗi phòng tối đa 5 ảnh. Kiểm tra số lượng trước khi upload. */
+    @Transactional
+    public void themAnh(Long phongId, Long chuTroId, List<MultipartFile> dsFile) {
+        Phong phong = lay(phongId, chuTroId);
+        List<MultipartFile> dsHopLe = dsFile == null ? List.of() : dsFile.stream().filter(f -> !f.isEmpty()).toList();
+        if (dsHopLe.isEmpty()) {
+            throw new IllegalStateException("Chưa chọn ảnh");
+        }
+        long daCo = phongAnhRepository.countByPhongId(phongId);
+        if (daCo + dsHopLe.size() > Phong.SO_ANH_TOI_DA) {
+            throw new IllegalStateException("Mỗi phòng tối đa " + Phong.SO_ANH_TOI_DA + " ảnh (đang có " + daCo + ")");
+        }
+        int thuTu = (int) daCo;
+        for (MultipartFile file : dsHopLe) {
+            KetQuaUpload kq = cloudinaryService.upload(file, "phong");
+            PhongAnh anh = new PhongAnh();
+            anh.setUrl(kq.url());
+            anh.setPublicId(kq.publicId());
+            anh.setThuTu(thuTu++);
+            anh.setPhong(phong);
+            phong.getDsAnh().add(anh);
+        }
+        phongRepository.save(phong);
+    }
+
+    @Transactional
+    public void xoaAnh(Long anhId, Long chuTroId) {
+        PhongAnh anh = phongAnhRepository.findById(anhId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        Phong phong = anh.getPhong();
+        quyenSoHuuService.kiemTra(phong.getNhaTro().getChuTro(), chuTroId);
+        phong.getDsAnh().remove(anh); // orphanRemoval xóa dòng
+        cloudinaryService.xoa(anh.getPublicId());
     }
 }
