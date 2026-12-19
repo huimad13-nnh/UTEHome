@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/web}">
+<head><title>Tổng quan</title></head>
+<body>
+<div layout:fragment="content">
+    <h3 class="mb-3">Tổng quan</h3>
+
+    <!-- Thẻ số liệu -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small">Phòng</div>
+                <div class="fs-3 fw-semibold" th:text="${tq.tongPhong}">0</div>
+                <div class="small">
+                    <span th:text="${tq.phongTrong + ' trống'}"></span> ·
+                    <span th:text="${tq.phongDaThue + ' đã thuê'}"></span> ·
+                    <span th:text="${tq.phongDangSua + ' đang sửa'}"></span>
+                </div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small">Giường KTX đang thuê</div>
+                <div class="fs-3 fw-semibold" th:text="${tq.giuongDaThue + '/' + tq.tongGiuong}">0/0</div>
+                <div class="small" th:text="${'Còn ' + (tq.tongGiuong - tq.giuongDaThue) + ' giường'}"></div>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small">Hợp đồng hiệu lực</div>
+                <div class="fs-3 fw-semibold" th:text="${tq.hopDongHieuLuc}">0</div>
+                <a class="small" th:href="@{/chu-tro/hop-dong}" th:text="${tq.hopDongChoXacNhan + ' chờ xác nhận'}"></a>
+            </div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card h-100"><div class="card-body">
+                <div class="text-muted small">Công nợ chưa thu</div>
+                <div class="fs-3 fw-semibold" th:text="${#numbers.formatDecimal(tq.congNo, 0, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</div>
+                <a class="small" th:href="@{/chu-tro/yeu-cau}" th:text="${tq.yeuCauChoDuyet + ' yêu cầu chờ xử lý'}"></a>
+            </div></div>
+        </div>
+    </div>
+
+    <!-- Doanh thu theo tháng -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                <h5 class="mb-0" th:text="${'Doanh thu năm ' + tq.nam}"></h5>
+                <form th:action="@{/chu-tro/dashboard}" method="get" class="d-flex gap-2">
+                    <input type="number" name="nam" th:value="${tq.nam}" min="2000" max="2100" class="form-control form-control-sm" style="width:100px">
+                    <button class="btn btn-sm btn-outline-primary">Xem</button>
+                </form>
+            </div>
+            <p class="small text-muted mb-3">
+                Phát sinh: <strong th:text="${#numbers.formatDecimal(tq.tongPhatSinh, 0, 'POINT', 0, 'COMMA')} + ' đ'"></strong> ·
+                Đã thu: <strong th:text="${#numbers.formatDecimal(tq.tongDaThu, 0, 'POINT', 0, 'COMMA')} + ' đ'"></strong>
+                <span class="d-block">Phát sinh = tổng hóa đơn của tháng sau giảm giá, không tính nợ chuyển từ kỳ trước. Đã thu = số tiền đã trả trên hóa đơn tháng đó.</span>
+            </p>
+            <div style="position:relative;height:300px">
+                <canvas id="bieu-do-doanh-thu" aria-label="Biểu đồ cột doanh thu phát sinh và đã thu theo tháng" role="img"></canvas>
+            </div>
+            <details class="mt-3">
+                <summary class="small">Xem dạng bảng</summary>
+                <table class="table table-sm mt-2">
+                    <thead><tr><th>Tháng</th><th class="text-end">Phát sinh (đ)</th><th class="text-end">Đã thu (đ)</th></tr></thead>
+                    <tbody>
+                    <tr th:each="d : ${tq.doanhThu}">
+                        <td th:text="${d.thang}"></td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(d.phatSinh, 0, 'POINT', 0, 'COMMA')}"></td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(d.daThu, 0, 'POINT', 0, 'COMMA')}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </details>
+        </div>
+    </div>
+
+    <!-- Sắp hết hạn -->
+    <div class="card">
+        <div class="card-body">
+            <h5>Hợp đồng hết hạn trong 30 ngày tới</h5>
+            <table class="table table-sm align-middle mb-0" th:unless="${tq.sapHetHan.isEmpty()}">
+                <thead><tr><th>Phòng</th><th>Nhà trọ</th><th>Khách</th><th>Ngày kết thúc</th><th>Thời hạn</th></tr></thead>
+                <tbody>
+                <tr th:each="hd : ${tq.sapHetHan}">
+                    <td th:text="${hd.phong.soPhong}"></td>
+                    <td th:text="${hd.phong.nhaTro.ten}"></td>
+                    <td th:text="${hd.khachThue.hoTen}"></td>
+                    <td th:text="${#temporals.format(hd.ngayKetThuc, 'dd/MM/yyyy')}"></td>
+                    <td th:text="${hd.thoiHan}"></td>
+                </tr>
+                </tbody>
+            </table>
+            <p th:if="${tq.sapHetHan.isEmpty()}" class="text-muted mb-0">Không có hợp đồng sắp hết hạn</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+    <script th:inline="javascript">
+        (() => {
+            const phatSinh = /*[[${phatSinh}]]*/ [];
+            const daThu = /*[[${daThu}]]*/ [];
+            const dinhDang = v => Number(v).toLocaleString('vi-VN') + ' đ';
+            new Chart(document.getElementById('bieu-do-doanh-thu'), {
+                type: 'bar',
+                data: {
+                    labels: phatSinh.map((_, i) => 'T' + (i + 1)),
+                    datasets: [
+                        { label: 'Phát sinh', data: phatSinh, backgroundColor: '#257de0',
+                          borderRadius: 4, borderSkipped: 'bottom', borderColor: '#ffffff', borderWidth: { left: 1, right: 1 } },
+                        { label: 'Đã thu', data: daThu, backgroundColor: '#f47230',
+                          borderRadius: 4, borderSkipped: 'bottom', borderColor: '#ffffff', borderWidth: { left: 1, right: 1 } }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { position: 'top', align: 'start' },
+                        tooltip: { callbacks: { label: c => c.dataset.label + ': ' + dinhDang(c.parsed.y) } }
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.06)' },
+                             ticks: { callback: v => (v >= 1e6 ? (v / 1e6).toLocaleString('vi-VN') + ' tr' : v.toLocaleString('vi-VN')) } }
+                    }
+                }
+            });
+        })();
+    </script>
+</div>
+</body>
+</html>

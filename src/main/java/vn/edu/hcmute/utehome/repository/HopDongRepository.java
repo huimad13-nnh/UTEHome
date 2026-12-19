@@ -25,6 +25,24 @@ public interface HopDongRepository extends JpaRepository<HopDong, Long> {
 
     boolean existsByKhachThueId(Long khachThueId);
 
+    long countByPhongNhaTroChuTroIdAndTrangThai(Long chuTroId, TrangThaiHopDong trangThai);
+
+    /** Dashboard: hợp đồng hiệu lực sắp hết hạn. */
+    List<HopDong> findByPhongNhaTroChuTroIdAndTrangThaiAndNgayKetThucBetweenOrderByNgayKetThuc(Long chuTroId,
+            TrangThaiHopDong trangThai, LocalDate tu, LocalDate den);
+
+    /** Số giường đang có người (KTX) của chủ trọ. */
+    long countByPhongNhaTroChuTroIdAndTrangThaiAndPhongLoaiPhongIn(Long chuTroId, TrangThaiHopDong trangThai,
+            Collection<vn.edu.hcmute.utehome.entity.LoaiPhong> dsLoai);
+
+    /** "Còn N/M giường": số hợp đồng giữ chỗ theo từng phòng → [phongId, số lượng]. */
+    @Query("""
+            select h.phong.id, count(h) from HopDong h
+            where h.phong.id in :dsPhongId and h.trangThai in :dsTrangThai group by h.phong.id
+            """)
+    List<Object[]> demTheoPhong(@Param("dsPhongId") Collection<Long> dsPhongId,
+            @Param("dsTrangThai") Collection<TrangThaiHopDong> dsTrangThai);
+
     /** Đếm hợp đồng đang giữ chỗ của phòng (BR-HD1). */
     long countByPhongIdAndTrangThaiIn(Long phongId, Collection<TrangThaiHopDong> dsTrangThai);
 

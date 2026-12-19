@@ -40,5 +40,12 @@ public interface PhongRepository extends JpaRepository<Phong, Long> {
 
     boolean existsByNhaTroId(Long nhaTroId);
 
+    long countByNhaTroChuTroId(Long chuTroId);
+
+    /** Tổng số giường các phòng KTX của chủ trọ. */
+    @Query("select coalesce(sum(p.soNguoiToiDa), 0) from Phong p where p.nhaTro.chuTro.id = :chuTroId and p.loaiPhong in :dsLoai")
+    long tongGiuong(@Param("chuTroId") Long chuTroId,
+            @Param("dsLoai") java.util.Collection<vn.edu.hcmute.utehome.entity.LoaiPhong> dsLoai);
+
     long countByNhaTroChuTroIdAndTrangThai(Long chuTroId, TrangThaiPhong trangThai);
 }

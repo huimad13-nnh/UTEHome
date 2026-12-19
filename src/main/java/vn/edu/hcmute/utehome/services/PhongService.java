@@ -1,6 +1,8 @@
 package vn.edu.hcmute.utehome.services;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -45,6 +47,21 @@ public class PhongService {
 
     private static String rongThanhNull(String s) {
         return s == null || s.isBlank() ? null : s;
+    }
+
+    /**
+     * "Còn N/M giường": số hợp đồng giữ chỗ (chờ xác nhận + hiệu lực) của các phòng thuê theo giường.
+     * Key = phongId; phòng không có trong map = 0.
+     */
+    public Map<Long, Long> demGiuCho(List<Phong> dsPhong) {
+        List<Long> dsId = dsPhong.stream().filter(p -> p.getLoaiPhong().isTheoGiuong()).map(Phong::getId).toList();
+        Map<Long, Long> kq = new HashMap<>();
+        if (!dsId.isEmpty()) {
+            for (Object[] dong : hopDongRepository.demTheoPhong(dsId, HopDongService.DANG_GIU_CHO)) {
+                kq.put((Long) dong[0], ((Number) dong[1]).longValue());
+            }
+        }
+        return kq;
     }
 
     public List<Phong> dsCuaChuTro(Long chuTroId) {

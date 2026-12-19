@@ -41,19 +41,20 @@ class NghiepVuTest {
     PasswordEncoder encoder = mock(PasswordEncoder.class);
     ThongBaoRepository thongBaoRepo = mock(ThongBaoRepository.class);
     YeuCauRepository yeuCauRepo = mock(YeuCauRepository.class);
+    SimpMessagingTemplate messaging = mock(SimpMessagingTemplate.class);
 
     QuyenSoHuuService quyen = new QuyenSoHuuService();
     PhongService phongService = new PhongService(phongRepo, nhaTroRepo, phongAnhRepo, hopDongRepo, cloudinary, quyen);
     NhaTroService nhaTroService = new NhaTroService(nhaTroRepo, phongRepo, userRepo, quyen);
-    ThongBaoService thongBaoService = new ThongBaoService(thongBaoRepo, hopDongRepo, khachRepo, userRepo, quyen);
+    ThongBaoService thongBaoService = new ThongBaoService(thongBaoRepo, hopDongRepo, khachRepo, userRepo, quyen, messaging);
     KhachThueService khachThueService = new KhachThueService(khachRepo, userRepo, hopDongRepo, encoder, quyen,
             cloudinary, thongBaoService);
     YeuCauService yeuCauService = new YeuCauService(yeuCauRepo, khachRepo, thongBaoService, quyen);
     CuocTroChuyenRepository cuocRepo = mock(CuocTroChuyenRepository.class);
     TinNhanRepository tinNhanRepo = mock(TinNhanRepository.class);
-    SimpMessagingTemplate messaging = mock(SimpMessagingTemplate.class);
     ChatService chatService = new ChatService(cuocRepo, tinNhanRepo, userRepo, messaging);
     TaiKhoanService taiKhoanService = new TaiKhoanService(userRepo, encoder);
+    DashboardService dashboardService = new DashboardService(phongRepo, hopDongRepo, hoaDonRepo, yeuCauRepo);
     HopDongService hopDongService = new HopDongService(hopDongRepo, khachRepo, hoaDonRepo, phongService, quyen);
     ChiSoService chiSoService = new ChiSoService(chiSoRepo, hopDongService);
     HoaDonService hoaDonService = new HoaDonService(hoaDonRepo, hopDongRepo, hopDongService, chiSoService, quyen);
@@ -506,5 +507,32 @@ class NghiepVuTest {
         vn.edu.hcmute.utehome.dto.TinNhanDto dto = chatService.khachGui("tok", "Còn phòng KTX nữ không?");
         assertThat(dto.tuAdmin()).isFalse();
         verify(messaging).convertAndSend(eq("/topic/chat/tok"), any(Object.class));
+    }
+
+    // ---------- Dashboard, số giường ----------
+
+    @Test
+    void dashboard_doanhThuDu12Thang_thangTrongBang0() {
+        List<Object[]> dong = new java.util.ArrayList<>();
+        dong.add(new Object[] { 3, new BigDecimal("1500000"), new BigDecimal("2000000") });
+        when(hoaDonRepo.thongKeTheoThang(1L, 2026)).thenReturn(dong);
+        List<DashboardService.DoanhThuThang> kq = dashboardService.doanhThu12Thang(1L, 2026);
+        assertThat(kq).hasSize(12);
+        assertThat(kq.get(2).getDaThu()).isEqualByComparingTo("1500000");
+        assertThat(kq.get(2).getPhatSinh()).isEqualByComparingTo("2000000");
+        assertThat(kq.get(0).getDaThu()).isEqualByComparingTo("0");
+    }
+
+    @Test
+    void demGiuCho_chiTinhPhongTheoGiuong() {
+        phong.setLoaiPhong(LoaiPhong.KTX_THUONG);
+        Phong nguyenCan = new Phong();
+        nguyenCan.setId(11L);
+        nguyenCan.setLoaiPhong(LoaiPhong.TRO_THUONG);
+        List<Object[]> dong = new java.util.ArrayList<>();
+        dong.add(new Object[] { 10L, 4L });
+        when(hopDongRepo.demTheoPhong(eq(List.of(10L)), any())).thenReturn(dong);
+        java.util.Map<Long, Long> kq = phongService.demGiuCho(List.of(phong, nguyenCan));
+        assertThat(kq).containsEntry(10L, 4L).doesNotContainKey(11L);
     }
 }

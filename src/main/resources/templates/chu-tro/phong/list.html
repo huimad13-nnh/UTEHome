@@ -22,7 +22,9 @@
             <td th:text="${phong.loaiPhong.ten}"></td>
             <td th:text="${phong.nhaTro.ten}"></td>
             <td th:text="${#numbers.formatDecimal(phong.giaThue, 0, 'POINT', 0, 'COMMA')} + ' đ'"></td>
-            <td th:text="${phong.soNguoiToiDa} + (${phong.loaiPhong.theoGiuong} ? ' giường' : ' người')"></td>
+            <td th:unless="${phong.loaiPhong.theoGiuong}" th:text="${phong.soNguoiToiDa + ' người'}"></td>
+            <td th:if="${phong.loaiPhong.theoGiuong}"
+                th:text="${'Còn ' + (phong.soNguoiToiDa - (giuCho[phong.id] ?: 0)) + '/' + phong.soNguoiToiDa + ' giường'}"></td>
             <td th:text="${phong.dsAnh.size()} + '/5'"></td>
             <td><span class="badge"
                       th:classappend="${phong.trangThai.name() == 'CON_TRONG'} ? 'bg-success' : (${phong.trangThai.name() == 'DA_THUE'} ? 'bg-secondary' : 'bg-warning text-dark')"

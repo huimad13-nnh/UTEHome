@@ -15,6 +15,7 @@
     <div class="container">
         <a class="navbar-brand" th:href="@{/}">UTEHome</a>
         <ul class="navbar-nav me-auto" sec:authorize="hasRole('CHU_TRO')">
+            <li class="nav-item"><a class="nav-link" th:href="@{/chu-tro/dashboard}">Tổng quan</a></li>
             <li class="nav-item"><a class="nav-link" th:href="@{/chu-tro/nha-tro}">Nhà trọ</a></li>
             <li class="nav-item"><a class="nav-link" th:href="@{/chu-tro/phong}">Phòng</a></li>
             <li class="nav-item"><a class="nav-link" th:href="@{/chu-tro/khach-thue}">Khách thuê</a></li>
@@ -36,7 +37,8 @@
         </ul>
         <div class="ms-auto d-flex align-items-center gap-2">
             <a sec:authorize="isAuthenticated()" class="btn btn-sm btn-outline-light" th:href="@{/thong-bao}">Thông báo
-                <span th:if="${soThongBaoChuaDoc > 0}" class="badge bg-danger" th:text="${soThongBaoChuaDoc}"></span></a>
+                <span id="badge-thong-bao" class="badge bg-danger" th:classappend="${soThongBaoChuaDoc > 0} ? '' : 'd-none'"
+                      th:text="${soThongBaoChuaDoc}">0</span></a>
             <span class="text-white" sec:authorize="isAuthenticated()" sec:authentication="principal.hoTen"></span>
             <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post">
                 <button class="btn btn-sm btn-light">Đăng xuất</button>
@@ -51,5 +53,50 @@
     <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
     <div layout:fragment="content"></div>
 </main>
+
+<!-- Thông báo realtime (BR-TB3): tăng số trên menu + hiện toast, không cần tải lại trang -->
+<div sec:authorize="isAuthenticated()" class="toast-container position-fixed bottom-0 end-0 p-3" id="khung-toast"></div>
+<th:block sec:authorize="isAuthenticated()">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7/bundles/stomp.umd.min.js"></script>
+    <script th:inline="javascript">
+        (() => {
+            const urlThongBao = /*[[@{/thong-bao}]]*/ '/thong-bao';
+            const badge = document.getElementById('badge-thong-bao');
+            const khung = document.getElementById('khung-toast');
+            const client = new StompJs.Client({ webSocketFactory: () => new SockJS(/*[[@{/ws}]]*/ '/ws'), reconnectDelay: 5000 });
+            client.onConnect = () => client.subscribe('/user/queue/thong-bao', m => {
+                const tb = JSON.parse(m.body);
+                if (badge) {
+                    badge.textContent = (parseInt(badge.textContent, 10) || 0) + 1;
+                    badge.classList.remove('d-none');
+                }
+                const toast = document.createElement('div');
+                toast.className = 'toast';
+                toast.setAttribute('role', 'status');
+                const dau = document.createElement('div');
+                dau.className = 'toast-header';
+                const tieuDe = document.createElement('strong');
+                tieuDe.className = 'me-auto';
+                tieuDe.textContent = tb.tieuDe; // textContent: chống XSS
+                const nutDong = document.createElement('button');
+                nutDong.className = 'btn-close';
+                nutDong.setAttribute('data-bs-dismiss', 'toast');
+                nutDong.setAttribute('aria-label', 'Đóng');
+                dau.append(tieuDe, nutDong);
+                const than = document.createElement('a');
+                than.className = 'toast-body d-block text-reset text-decoration-none';
+                than.href = urlThongBao;
+                than.textContent = tb.noiDung;
+                toast.append(dau, than);
+                khung.append(toast);
+                new bootstrap.Toast(toast, { delay: 8000 }).show();
+                toast.addEventListener('hidden.bs.toast', () => toast.remove());
+            });
+            client.activate();
+        })();
+    </script>
+</th:block>
 </body>
 </html>

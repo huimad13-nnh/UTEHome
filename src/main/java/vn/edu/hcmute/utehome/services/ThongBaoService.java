@@ -5,8 +5,11 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.server.ResponseStatusException;
 
 import lombok.RequiredArgsConstructor;
@@ -29,6 +32,7 @@ public class ThongBaoService {
     private final KhachThueRepository khachThueRepository;
     private final UserRepository userRepository;
     private final QuyenSoHuuService quyenSoHuuService;
+    private final SimpMessagingTemplate messaging;
 
     public List<ThongBao> dsCuaToi(Long userId) {
         return thongBaoRepository.findByNguoiNhanIdOrderByThoiGianDesc(userId);
@@ -54,6 +58,22 @@ public class ThongBaoService {
         tb.setTieuDe(tieuDe);
         tb.setNoiDung(noiDung);
         thongBaoRepository.save(tb);
+        dayRealtime(nguoiNhan.getUsername(), Map.of("tieuDe", tieuDe, "noiDung", noiDung));
+    }
+
+    /** BR-TB3: đẩy thông báo mới qua /user/queue/thong-bao sau khi transaction commit (không đẩy tin chưa lưu). */
+    private void dayRealtime(String username, Map<String, String> noiDung) {
+        Runnable day = () -> messaging.convertAndSendToUser(username, "/queue/thong-bao", noiDung);
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    day.run();
+                }
+            });
+        } else {
+            day.run();
+        }
     }
 
     @Transactional
