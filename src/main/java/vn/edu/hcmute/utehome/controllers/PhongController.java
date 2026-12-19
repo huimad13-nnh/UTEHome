@@ -28,9 +28,11 @@ public class PhongController {
 
     @GetMapping
     public String ds(@RequestParam(required = false) Long nhaTroId, @AuthenticationPrincipal NguoiDung nd, Model model) {
-        model.addAttribute("dsPhong", nhaTroId == null
+        List<Phong> dsPhong = nhaTroId == null
                 ? phongService.dsCuaChuTro(nd.getId())
-                : phongService.dsCuaNhaTro(nhaTroId, nd.getId()));
+                : phongService.dsCuaNhaTro(nhaTroId, nd.getId());
+        model.addAttribute("dsPhong", dsPhong);
+        model.addAttribute("giuCho", phongService.demGiuCho(dsPhong));
         model.addAttribute("dsNhaTro", nhaTroService.dsCuaChuTro(nd.getId()));
         model.addAttribute("nhaTroId", nhaTroId);
         return "chu-tro/phong/list";

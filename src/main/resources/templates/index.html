@@ -38,7 +38,11 @@
                     </p>
                     <ul class="list-unstyled small mb-2">
                         <li th:if="${phong.dienTich}" th:text="${'Diện tích: ' + phong.dienTich + ' m²'}"></li>
-                        <li th:text="${(phong.loaiPhong.theoGiuong ? 'Số giường: ' : 'Tối đa: ') + phong.soNguoiToiDa + ' người'}"></li>
+                        <li th:unless="${phong.loaiPhong.theoGiuong}" th:text="${'Tối đa: ' + phong.soNguoiToiDa + ' người'}"></li>
+                        <li th:if="${phong.loaiPhong.theoGiuong}"
+                            th:with="conTrong=${phong.soNguoiToiDa - (giuCho[phong.id] ?: 0)}"
+                            th:classappend="${conTrong > 0} ? 'fw-semibold' : 'text-danger'"
+                            th:text="${conTrong > 0 ? 'Còn ' + conTrong + '/' + phong.soNguoiToiDa + ' giường' : 'Hết giường'}"></li>
                         <li th:if="${phong.trangThai.name() == 'CON_TRONG'}" class="text-success">Còn trống</li>
                         <li th:if="${phong.ngayCoTheVao}" class="text-primary"
                             th:text="${'Có thể vào từ ' + #temporals.format(phong.ngayCoTheVao, 'dd/MM/yyyy')}"></li>

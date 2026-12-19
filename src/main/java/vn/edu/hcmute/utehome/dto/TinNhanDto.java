@@ -9,6 +9,13 @@ public record TinNhanDto(Long id, Long cuocTroChuyenId, String tenKhach, String 
         String nguoiGui, String thoiGian) {
     private static final DateTimeFormatter DINH_DANG = DateTimeFormatter.ofPattern("dd/MM HH:mm");
 
+    // getter kiểu JavaBean để Thymeleaf (SpEL) đọc được thuộc tính của record
+    public Long getId() { return id; }
+    public String getNoiDung() { return noiDung; }
+    public boolean isTuAdmin() { return tuAdmin; }
+    public String getNguoiGui() { return nguoiGui; }
+    public String getThoiGian() { return thoiGian; }
+
     public static TinNhanDto tu(TinNhan t) {
         String tenKhach = t.getCuocTroChuyen().getTenKhach();
         return new TinNhanDto(t.getId(), t.getCuocTroChuyen().getId(), tenKhach, t.getNoiDung(), t.isTuAdmin(),
