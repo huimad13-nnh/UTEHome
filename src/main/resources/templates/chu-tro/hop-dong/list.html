@@ -27,7 +27,7 @@
                 <div th:if="${hopDong.trangThai.name() == 'CHO_XAC_NHAN'}" class="d-flex flex-column gap-1">
                     <form th:if="${hopDong.chuTroXacNhanLuc == null}" th:action="@{/chu-tro/hop-dong/{id}/xac-nhan(id=${hopDong.id})}"
                           method="post" enctype="multipart/form-data" class="d-flex gap-1">
-                        <input type="file" name="anh" accept="image/*" class="form-control form-control-sm"
+                        <input type="file" name="anh" accept="image/jpeg,image/png,image/webp" title="JPG, PNG hoặc WEBP, ≤ 5MB" class="form-control form-control-sm"
                                th:required="${hopDong.anhHopDongUrl == null}">
                         <button class="btn btn-sm btn-success text-nowrap">Xác nhận</button>
                     </form>
@@ -43,6 +43,7 @@
         </tr>
         </tbody>
     </table>
+    <script th:src="@{/js/kiem-tra-anh.js}"></script>
 </div>
 </body>
 </html>

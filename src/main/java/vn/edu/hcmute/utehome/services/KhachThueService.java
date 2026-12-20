@@ -75,6 +75,10 @@ public class KhachThueService {
             // đổi diện ưu tiên thì phải admin duyệt lại (BR-KT2)
             khach.setDienUuTien(uuTienMoi);
             khach.setTrangThaiUuTien(uuTienMoi == null ? TrangThaiUuTien.KHONG_CO : TrangThaiUuTien.CHO_DUYET);
+            // BR-ANH3: ảnh cũ chứng minh cho diện cũ, giữ lại admin dễ duyệt nhầm
+            cloudinaryService.xoa(khach.getAnhMinhChungPublicId());
+            khach.setAnhMinhChungUrl(null);
+            khach.setAnhMinhChungPublicId(null);
         }
         khach.setDaXacNhanThongTin(false);
         khach = khachThueRepository.save(khach);
@@ -96,6 +100,7 @@ public class KhachThueService {
             khach.getTaiKhoan().setEnabled(false);
         }
         khachThueRepository.delete(khach);
+        cloudinaryService.xoa(khach.getAnhMinhChungPublicId());
     }
 
     /** BR-TK1, BR-TK3: chủ trọ tạo tài khoản KHACH_THUE cho khách của mình. */
@@ -149,7 +154,9 @@ public class KhachThueService {
         }
         CloudinaryService.KetQuaUpload anh = cloudinaryService.upload(minhChung, "uu-tien");
         khach.setDienUuTien(dienUuTien.trim());
+        cloudinaryService.xoa(khach.getAnhMinhChungPublicId()); // BR-ANH3
         khach.setAnhMinhChungUrl(anh.url());
+        khach.setAnhMinhChungPublicId(anh.publicId());
         khach.setTrangThaiUuTien(TrangThaiUuTien.CHO_DUYET);
         for (User admin : userRepository.findByVaiTro(VaiTro.ADMIN)) {
             thongBaoService.gui(khach.getTaiKhoan(), admin, "Diện ưu tiên chờ duyệt",

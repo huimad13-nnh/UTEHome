@@ -55,7 +55,7 @@ class NghiepVuTest {
     ChatService chatService = new ChatService(cuocRepo, tinNhanRepo, userRepo, messaging);
     TaiKhoanService taiKhoanService = new TaiKhoanService(userRepo, encoder);
     DashboardService dashboardService = new DashboardService(phongRepo, hopDongRepo, hoaDonRepo, yeuCauRepo);
-    HopDongService hopDongService = new HopDongService(hopDongRepo, khachRepo, hoaDonRepo, phongService, quyen);
+    HopDongService hopDongService = new HopDongService(hopDongRepo, khachRepo, hoaDonRepo, phongService, quyen, cloudinary);
     ChiSoService chiSoService = new ChiSoService(chiSoRepo, hopDongService);
     HoaDonService hoaDonService = new HoaDonService(hoaDonRepo, hopDongRepo, hopDongService, chiSoService, quyen);
 
@@ -361,6 +361,78 @@ class NghiepVuTest {
         verify(cloudinary, never()).upload(any(), any());
     }
 
+    PhongAnh themAnhCoSan(Long id, int thuTu) {
+        PhongAnh anh = new PhongAnh();
+        anh.setId(id);
+        anh.setThuTu(thuTu);
+        anh.setPhong(phong);
+        phong.getDsAnh().add(anh);
+        when(phongAnhRepo.findById(id)).thenReturn(Optional.of(anh));
+        return anh;
+    }
+
+    @Test
+    void themAnh_sauKhiXoa_thuTuKhongTrung() {
+        themAnhCoSan(1L, 1); // ảnh thứ tự 0 đã bị xóa
+        themAnhCoSan(2L, 2);
+        when(phongAnhRepo.countByPhongId(10L)).thenReturn(2L);
+        when(cloudinary.upload(any(), any())).thenReturn(new CloudinaryService.KetQuaUpload("https://anh", "pid"));
+        phongService.themAnh(10L, 1L, List.of(mock(MultipartFile.class), mock(MultipartFile.class)));
+        assertThat(phong.getDsAnh()).extracting(PhongAnh::getThuTu).containsExactly(1, 2, 3, 4);
+    }
+
+    @Test
+    void datAnhDaiDien_lenDau_chuKhac_403() {
+        PhongAnh dau = themAnhCoSan(1L, 0);
+        PhongAnh sau = themAnhCoSan(2L, 1);
+        assertThatThrownBy(() -> phongService.datAnhDaiDien(2L, 2L)).isInstanceOf(ResponseStatusException.class);
+        phongService.datAnhDaiDien(2L, 1L);
+        assertThat(sau.getThuTu()).isLessThan(dau.getThuTu());
+    }
+
+    @Test
+    void hopDong_thayAnhVaHuy_xoaAnhCu() {
+        HopDong hd = hopDongService.lap(formHopDong(), 10L, 20L, 1L);
+        hd.setId(30L);
+        when(hopDongRepo.findById(30L)).thenReturn(Optional.of(hd));
+        hopDongService.xacNhanChuTro(30L, 1L, "https://1", "anh1");
+        hopDongService.xacNhanChuTro(30L, 1L, "https://2", "anh2");
+        verify(cloudinary).xoa("anh1");
+        hopDongService.huy(30L, 1L);
+        verify(cloudinary).xoa("anh2");
+    }
+
+    @Test
+    void suaKhach_chiDoiDienUuTienMoiGoAnhMinhChung() {
+        khach.setId(20L);
+        khach.setDienUuTien("Hộ nghèo");
+        khach.setTrangThaiUuTien(TrangThaiUuTien.DA_DUYET);
+        khach.setAnhMinhChungUrl("https://cu");
+        khach.setAnhMinhChungPublicId("cu");
+        when(khachRepo.save(any())).thenAnswer(i -> i.getArgument(0));
+        KhachThue form = new KhachThue();
+        form.setId(20L);
+        form.setHoTen("An");
+        form.setCccd("079200000001");
+        form.setDienUuTien("Hộ nghèo");
+        khachThueService.luu(form, 1L);
+        assertThat(khach.getAnhMinhChungUrl()).isEqualTo("https://cu");
+
+        form.setDienUuTien("Con thương binh");
+        khachThueService.luu(form, 1L);
+        assertThat(khach.getTrangThaiUuTien()).isEqualTo(TrangThaiUuTien.CHO_DUYET);
+        assertThat(khach.getAnhMinhChungUrl()).isNull();
+        assertThat(khach.getAnhMinhChungPublicId()).isNull();
+        verify(cloudinary).xoa("cu");
+    }
+
+    @Test
+    void xoaKhach_xoaAnhMinhChung() {
+        khach.setAnhMinhChungPublicId("cu");
+        khachThueService.xoa(20L, 1L);
+        verify(cloudinary).xoa("cu");
+    }
+
     @Test
     void xoaPhong_daCoHopDong_baoLoi() {
         when(hopDongRepo.existsByPhongId(10L)).thenReturn(true);
@@ -435,12 +507,15 @@ class NghiepVuTest {
     @Test
     void khaiBaoUuTien_choDuyet_adminDuyet() {
         khach.setId(20L);
+        khach.setAnhMinhChungPublicId("cu");
         when(khachRepo.findByTaiKhoanId(5L)).thenReturn(Optional.of(khach));
         when(cloudinary.upload(any(), any())).thenReturn(new CloudinaryService.KetQuaUpload("https://anh", "pid"));
 
         khachThueService.khaiBaoUuTien(5L, "Hộ nghèo", mock(MultipartFile.class));
         assertThat(khach.getTrangThaiUuTien()).isEqualTo(TrangThaiUuTien.CHO_DUYET);
         assertThat(khach.getAnhMinhChungUrl()).isEqualTo("https://anh");
+        assertThat(khach.getAnhMinhChungPublicId()).isEqualTo("pid");
+        verify(cloudinary).xoa("cu");
         assertThatThrownBy(() -> khachThueService.khaiBaoUuTien(5L, "Hộ nghèo", mock(MultipartFile.class)))
                 .isInstanceOf(IllegalStateException.class); // đang chờ duyệt
 

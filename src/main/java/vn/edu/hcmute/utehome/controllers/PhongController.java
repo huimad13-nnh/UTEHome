@@ -94,6 +94,14 @@ public class PhongController {
         return "redirect:/chu-tro/phong/" + id + "/sua";
     }
 
+    @PostMapping("/{id}/anh/{anhId}/dai-dien")
+    public String datAnhDaiDien(@PathVariable Long id, @PathVariable Long anhId,
+            @AuthenticationPrincipal NguoiDung nd, RedirectAttributes ra) {
+        phongService.datAnhDaiDien(anhId, nd.getId());
+        ra.addFlashAttribute("success", "Đã đặt ảnh đại diện");
+        return "redirect:/chu-tro/phong/" + id + "/sua";
+    }
+
     @PostMapping("/{id}/anh/{anhId}/xoa")
     public String xoaAnh(@PathVariable Long id, @PathVariable Long anhId, @AuthenticationPrincipal NguoiDung nd,
             RedirectAttributes ra) {

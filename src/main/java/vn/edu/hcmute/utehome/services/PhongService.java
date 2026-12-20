@@ -145,10 +145,10 @@ public class PhongService {
         dsPublicId.forEach(cloudinaryService::xoa);
     }
 
-    /** BR-PH1: mỗi phòng tối đa 5 ảnh. Kiểm tra số lượng trước khi upload. */
+    /** BR-PH1: mỗi phòng tối đa 5 ảnh. Khóa phòng để 2 request cùng lúc không vượt quá, kiểm tra trước khi upload. */
     @Transactional
     public void themAnh(Long phongId, Long chuTroId, List<MultipartFile> dsFile) {
-        Phong phong = lay(phongId, chuTroId);
+        Phong phong = layDeCapNhat(phongId, chuTroId);
         List<MultipartFile> dsHopLe = dsFile == null ? List.of() : dsFile.stream().filter(f -> !f.isEmpty()).toList();
         if (dsHopLe.isEmpty()) {
             throw new IllegalStateException("Chưa chọn ảnh");
@@ -157,7 +157,8 @@ public class PhongService {
         if (daCo + dsHopLe.size() > Phong.SO_ANH_TOI_DA) {
             throw new IllegalStateException("Mỗi phòng tối đa " + Phong.SO_ANH_TOI_DA + " ảnh (đang có " + daCo + ")");
         }
-        int thuTu = (int) daCo;
+        List<PhongAnh> dsAnh = phong.getDsAnh();
+        int thuTu = dsAnh.isEmpty() ? 0 : dsAnh.get(dsAnh.size() - 1).getThuTu() + 1;
         for (MultipartFile file : dsHopLe) {
             KetQuaUpload kq = cloudinaryService.upload(file, "phong");
             PhongAnh anh = new PhongAnh();
@@ -165,18 +166,32 @@ public class PhongService {
             anh.setPublicId(kq.publicId());
             anh.setThuTu(thuTu++);
             anh.setPhong(phong);
-            phong.getDsAnh().add(anh);
+            dsAnh.add(anh);
         }
         phongRepository.save(phong);
     }
 
+    /** BR-PH7: ảnh đại diện là ảnh đầu tiên theo thuTu. */
     @Transactional
-    public void xoaAnh(Long anhId, Long chuTroId) {
+    public void datAnhDaiDien(Long anhId, Long chuTroId) {
+        PhongAnh anh = layAnh(anhId, chuTroId);
+        PhongAnh dauTien = anh.getPhong().getDsAnh().get(0);
+        if (!dauTien.getId().equals(anhId)) {
+            anh.setThuTu(dauTien.getThuTu() - 1); // thuTu chỉ dùng để sắp xếp, âm cũng được
+        }
+    }
+
+    private PhongAnh layAnh(Long anhId, Long chuTroId) {
         PhongAnh anh = phongAnhRepository.findById(anhId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        Phong phong = anh.getPhong();
-        quyenSoHuuService.kiemTra(phong.getNhaTro().getChuTro(), chuTroId);
-        phong.getDsAnh().remove(anh); // orphanRemoval xóa dòng
+        quyenSoHuuService.kiemTra(anh.getPhong().getNhaTro().getChuTro(), chuTroId);
+        return anh;
+    }
+
+    @Transactional
+    public void xoaAnh(Long anhId, Long chuTroId) {
+        PhongAnh anh = layAnh(anhId, chuTroId);
+        anh.getPhong().getDsAnh().remove(anh); // orphanRemoval xóa dòng
         cloudinaryService.xoa(anh.getPublicId());
     }
 }
