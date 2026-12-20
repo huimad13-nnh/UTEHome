@@ -51,6 +51,9 @@ public class KhachThue {
     @Column(length = 500)
     private String anhMinhChungUrl;
 
+    /** Để xóa ảnh trên Cloudinary. */
+    private String anhMinhChungPublicId;
+
     private boolean daXacNhanThongTin;
 
     /** Tài khoản đăng nhập của khách, null nếu khách chưa có tài khoản. */

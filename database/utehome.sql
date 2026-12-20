@@ -85,6 +85,7 @@ CREATE TABLE khach_thue (
     dien_uu_tien           NVARCHAR(255) NULL,          -- khách tự nhập
     trang_thai_uu_tien     NVARCHAR(20)  NOT NULL CONSTRAINT df_kt_uu_tien DEFAULT N'KHONG_CO',
     anh_minh_chung_url     NVARCHAR(500) NULL,
+    anh_minh_chung_public_id NVARCHAR(255) NULL,        -- để xóa ảnh trên Cloudinary
     da_xac_nhan_thong_tin  BIT           NOT NULL CONSTRAINT df_kt_xac_nhan DEFAULT 0,
     user_id                BIGINT        NULL,
     chu_tro_id             BIGINT        NOT NULL,

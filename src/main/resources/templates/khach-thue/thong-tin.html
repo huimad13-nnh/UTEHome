@@ -40,7 +40,8 @@
                     <form th:if="${khach.trangThaiUuTien.name() != 'CHO_DUYET'}" th:action="@{/khach-thue/uu-tien}"
                           method="post" enctype="multipart/form-data" class="d-flex flex-column gap-2">
                         <input type="text" name="dienUuTien" class="form-control" placeholder="VD: con thương binh, hộ nghèo" required>
-                        <input type="file" name="minhChung" accept="image/*" class="form-control" required>
+                        <input type="file" name="minhChung" accept="image/jpeg,image/png,image/webp" class="form-control" required>
+                        <small class="text-muted">Ảnh minh chứng JPG, PNG hoặc WEBP, ≤ 5MB</small>
                         <button class="btn btn-outline-primary">Gửi admin duyệt</button>
                     </form>
                     <small class="text-muted">Được duyệt thì chủ trọ mới áp dụng giảm giá trên hóa đơn.</small>
@@ -79,6 +80,7 @@
             </ul>
         </div>
     </div>
+    <script th:src="@{/js/kiem-tra-anh.js}"></script>
 </div>
 </body>
 </html>

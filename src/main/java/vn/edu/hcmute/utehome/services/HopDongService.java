@@ -29,6 +29,7 @@ public class HopDongService {
     private final HoaDonRepository hoaDonRepository;
     private final PhongService phongService;
     private final QuyenSoHuuService quyenSoHuuService;
+    private final CloudinaryService cloudinaryService;
 
     public List<HopDong> dsCuaChuTro(Long chuTroId) {
         return hopDongRepository.findByPhongNhaTroChuTroIdOrderByIdDesc(chuTroId);
@@ -109,6 +110,7 @@ public class HopDongService {
         HopDong hopDong = lay(id, chuTroId);
         kiemTraChoXacNhan(hopDong);
         if (anhUrl != null) {
+            cloudinaryService.xoa(hopDong.getAnhHopDongPublicId()); // BR-ANH3
             hopDong.setAnhHopDongUrl(anhUrl);
             hopDong.setAnhHopDongPublicId(anhPublicId);
         }
@@ -135,6 +137,7 @@ public class HopDongService {
         HopDong hopDong = lay(id, chuTroId);
         kiemTraChoXacNhan(hopDong);
         hopDongRepository.delete(hopDong);
+        cloudinaryService.xoa(hopDong.getAnhHopDongPublicId());
     }
 
     /** BR-HD3, BR-HD6: không kết thúc khi khách còn nợ. */
